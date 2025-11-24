@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+    id 'application' // Permite correr o jogo com "gradlew run"
+}
+
+group = 'pt.up.fe.ldts'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral() // Onde ele vai buscar o Lanterna e o JUnit
+}
+
+dependencies {
+    // A biblioteca gráfica (Lanterna)
+    implementation 'com.googlecode.lanterna:lanterna:3.1.1'
+
+    // Bibliotecas de Testes (Obrigatórias para o relatório)
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.0'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.0'
+    testImplementation 'org.mockito:mockito-core:5.10.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.10.0'
+}
+
+test {
+    useJUnitPlatform() // Importante para o JUnit 5 funcionar
+}
+
+application {
+    // ATENÇÃO: Isto tem de bater certo com a estrutura de pastas que criaste
+    mainClass = 'pt.up.fe.ldts.Game'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}

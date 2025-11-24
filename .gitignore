@@ -1,0 +1,19 @@
+# --- Gradle ---
+.gradle/
+build/
+/out/
+
+# --- IntelliJ IDEA ---
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# --- Java ---
+*.class
+*.log
+*.ctsym
+
+# --- OS Specific ---
+.DS_Store
+Thumbs.db
