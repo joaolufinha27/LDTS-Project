@@ -1,4 +1,6 @@
-package pt.up.fe.ldts.model;
+package pt.up.fe.ldts.model.game.arena;
+
+import pt.up.fe.ldts.model.Position;
 
 public class Arena {
     private final int largura;
