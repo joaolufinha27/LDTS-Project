@@ -5,25 +5,59 @@ import pt.up.fe.ldts.model.game.elements.Hero;
 import pt.up.fe.ldts.model.game.elements.Tower;
 import pt.up.fe.ldts.model.game.elements.Enemy;
 
+import java.util.ArrayList; // <--- Não te esqueças disto para as listas
+import java.util.List;
+
 public class Arena {
-    private final int largura;
-    private final int comprimento;
-    private Position heroPosition; // O nosso cursor
+    private final int width;
+    private final int height;
 
-    public Arena(int largura, int comprimento) {
-        this.largura = largura;
-        this.comprimento = comprimento;
-        this.heroPosition = new Position(10, 10); // Começa no meio
+    private Hero hero;
+
+    private List<Enemy> enemies;
+    private List<Tower> towers;
+
+    public Arena(int width, int height) {
+        this.width = width;
+        this.height = height;
+
+        // Criar o Herói no centro
+        this.hero = new Hero(10, 10);
+
+        // Iniciar as listas vazias (senão dá erro ao tentar adicionar inimigos)
+        this.enemies = new ArrayList<>();
+        this.towers = new ArrayList<>();
     }
 
-    public int getLargura() { return largura; }
-    public int getComprimento() { return comprimento; }
+    public int getWidth() { return width; }
+    public int getHeight() { return height; }
 
-    public Position getHeroPosition() {
-        return heroPosition;
+    public Hero getHero() {
+        return hero;
     }
 
-    public void setHeroPosition(Position position) {
-        this.heroPosition = position;
+    public void setHero(Hero hero) {
+        this.hero = hero;
+    }
+
+    public List<Enemy> getEnemies() {
+        return enemies;
+    }
+
+    public List<Tower> getTowers() {
+        return towers;
+    }
+
+    public void addEnemy(Enemy enemy) {
+        enemies.add(enemy);
+    }
+
+    public void addTower(Tower tower) {
+        towers.add(tower);
+    }
+
+    public boolean isEmpty(Position position) {
+        return position.getX() >= 0 && position.getX() < width &&
+                position.getY() >= 0 && position.getY() < height;
     }
 }
