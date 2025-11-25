@@ -95,5 +95,12 @@ public class Arena {
     }
     //----------------------------------------------------------------------//
 
+    //para comandar o movimento dos inimifos
+    //utilizado para a feature do movimento dos inimigos
+    public void moveEnemies() {
+        for (Enemy enemy : enemies) {
+            enemy.move();
+        }
+    }
 
 }

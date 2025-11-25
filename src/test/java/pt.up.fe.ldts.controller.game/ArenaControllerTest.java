@@ -2,6 +2,7 @@ package pt.up.fe.ldts.controller.game;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import pt.up.fe.ldts.Game;
 import pt.up.fe.ldts.gui.GUI;
 import pt.up.fe.ldts.model.Position;
 import pt.up.fe.ldts.model.game.arena.Arena;
@@ -17,12 +18,14 @@ public class ArenaControllerTest {
     private ArenaController controller;
     private Arena arena;
     private GUI gui;
+    private Game game;
 
     @BeforeEach
     void setUp() {
         //mocks : aqui criamos versões falsas da Arena e da GUI
         arena = mock(Arena.class);
         gui = mock(GUI.class);
+        game = mock(Game.class);
 
         //controller: aqui instanciamos o verdadeiro Controller com a Arena falsa
         controller = new ArenaController(arena);
@@ -43,10 +46,10 @@ public class ArenaControllerTest {
 
         //when
         //o user pressiona SELECT
-        controller.step(gui, GUI.ACTION.SELECT, 100);
+        controller.step(game, GUI.ACTION.SELECT, 100);
 
         //verification
-        //verificamos se o método addTower foi chamado na Arena
+        //verificamos se o méthod addTower foi chamado na Arena
         //any(Tower.class) indica que qualquer torre pode ser construída, tanto faz
         verify(arena, times(1)).addTower(any(Tower.class));
     }
@@ -70,13 +73,13 @@ public class ArenaControllerTest {
         when(arena.isEmpty(argThat(pos -> pos.getY() == 4))).thenReturn(true);
 
         // action - movemos o controller para cima
-        controller.step(gui, GUI.ACTION.UP, 100);
+        controller.step(game, GUI.ACTION.UP, 100);
 
         // verification
 
-        //verificamos se o método 'setPosition' do herói foi chamado.
+        //verificamos se o méthod 'setPosition' do herói foi chamado.
         //o 'argThat(...)' é um verificador inteligente. ele confirma:
-        //"a nova posição que foi passada tem o Y igual a 4?"
+        //"a nova posição que foi passada tem o y igual a 4?"
         verify(hero, times(1)).setPosition(argThat(pos -> pos.getY() == 4));
     }
 }
