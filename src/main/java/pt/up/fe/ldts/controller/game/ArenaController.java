@@ -1,30 +1,32 @@
 package pt.up.fe.ldts.controller.game;
 
+import pt.up.fe.ldts.Game;
 import pt.up.fe.ldts.gui.GUI;
+import pt.up.fe.ldts.controller.Controller;
 import pt.up.fe.ldts.model.game.arena.Arena;
 import pt.up.fe.ldts.model.Position;
 import pt.up.fe.ldts.model.game.elements.Tower;
 
 import java.io.IOException;
 
-public class ArenaController {
-    private final Arena arena;
+public class ArenaController extends Controller<Arena> {
 
     public ArenaController(Arena arena) {
-        this.arena = arena;
+        super( arena);
     }
 
-    public void step(GUI gui, GUI.ACTION action, long time) throws IOException {
+    public void step(Game game, GUI.ACTION action, long time) throws IOException {
 
-        if (action == GUI.ACTION.UP) moveHero(arena.getHero().getPosition().getUp());
-        if (action == GUI.ACTION.DOWN) moveHero(arena.getHero().getPosition().getDown());
-        if (action == GUI.ACTION.RIGHT) moveHero(arena.getHero().getPosition().getRight());
-        if (action == GUI.ACTION.LEFT) moveHero(arena.getHero().getPosition().getLeft());
+        if (action == GUI.ACTION.UP) moveHero(getModel().getHero().getPosition().getUp());
+        if (action == GUI.ACTION.DOWN) moveHero(getModel().getHero().getPosition().getDown());
+        if (action == GUI.ACTION.RIGHT) moveHero(getModel().getHero().getPosition().getRight());
+        if (action == GUI.ACTION.LEFT) moveHero(getModel().getHero().getPosition().getLeft());
 
         if(action == GUI.ACTION.SELECT){
-            Position target = arena.getHero().getPosition();
-            if(!arena.isOccupied(target)){
-                arena.addTower(new Tower(target.getX(), target.getY()));
+            Position target = getModel().getHero().getPosition();
+            if(!getModel().isOccupied(target)){
+                getModel().addTower(new Tower(target.getX(), target.getY()));
+                System.out.println("Torre construída!");
             }
         }
     }
@@ -35,7 +37,4 @@ public class ArenaController {
         }
     }
 
-    private Arena getModel() {
-        return arena;
-    }
 }

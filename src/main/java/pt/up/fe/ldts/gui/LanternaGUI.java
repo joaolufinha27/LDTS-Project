@@ -26,6 +26,7 @@ public class LanternaGUI implements GUI {
 
     @Override
     public void drawCharacter(int x, int y, char c, String color) {
+        System.out.println("Lanterna: A desenhar '" + c + "' em " + x + "," + y);
         TextGraphics tg = screen.newTextGraphics();
         tg.setForegroundColor(TextColor.Factory.fromString(color));
         tg.putString(x, y, "" + c);

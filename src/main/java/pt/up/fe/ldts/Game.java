@@ -1,52 +1,55 @@
 package pt.up.fe.ldts;
 
-import com.googlecode.lanterna.TerminalSize;
-import com.googlecode.lanterna.screen.Screen;
-import com.googlecode.lanterna.screen.TerminalScreen;
-import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
-import com.googlecode.lanterna.terminal.Terminal;
+import pt.up.fe.ldts.gui.LanternaGUI;
+import pt.up.fe.ldts.model.game.arena.Arena;
+import pt.up.fe.ldts.states.GameState;
+import pt.up.fe.ldts.states.State;
 
+import java.awt.*;
 import java.io.IOException;
+import java.net.URISyntaxException;
 
 public class Game {
-    private Screen screen;
+    private final LanternaGUI gui;
+    private State state;
 
-    public Game() {
-        try {
-            TerminalSize terminalSize = new TerminalSize(40, 20);
-            DefaultTerminalFactory terminalFactory = new DefaultTerminalFactory()
-                    .setInitialTerminalSize(terminalSize);
-            Terminal terminal = terminalFactory.createTerminal();
-            screen = new TerminalScreen(terminal);
+    public Game() throws FontFormatException, IOException, URISyntaxException {
+        // 1. Cria a GUI (a tua interface isolada)
+        this.gui = new LanternaGUI(20, 20);
 
-            screen.setCursorPosition(null); // Esconde o cursor
-            screen.startScreen();           // Inicia o ecrã
-            screen.doResizeIfNecessary();   // Ajusta o tamanho
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        // 2. Cria o Estado Inicial (O Jogo com uma Arena de 20x20)
+        this.state = new GameState(new Arena(20, 20));
     }
 
-    private void draw() throws IOException {
-        screen.clear();
-        // Aqui desenharemos coisas no futuro
-        screen.refresh();
+    public static void main(String[] args) throws IOException, FontFormatException, URISyntaxException {
+        new Game().start();
     }
 
-    public void run() {
-        try {
-            while (true) {
-                draw();
-                // Espera um pouco para não fritar o processador (simulação de FPS)
-                Thread.sleep(500);
+    private void start() throws IOException {
+        int FPS = 30;
+        int frameTime = 1000 / FPS;
+
+        while (this.state != null) {
+            long startTime = System.currentTimeMillis();
+
+            // 3. AQUI ESTÁ A MAGIA!
+            // O Game manda o Estado avançar.
+            // O Estado manda o Controller ler teclas e o Viewer desenhar.
+            state.step(this, gui, startTime);
+
+            long sleepTime = frameTime - (System.currentTimeMillis() - startTime);
+            if (sleepTime > 0) {
+                try {
+                    Thread.sleep(sleepTime);
+                } catch (InterruptedException e) {
+                    // Ignorar
+                }
             }
-        } catch (IOException | InterruptedException e) {
-            e.printStackTrace();
         }
+        gui.close();
     }
 
-    public static void main(String[] args) {
-        new Game().run();
+    public void setState(State state) {
+        this.state = state;
     }
 }
