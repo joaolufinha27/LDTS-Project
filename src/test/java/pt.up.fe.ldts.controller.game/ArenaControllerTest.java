@@ -82,4 +82,18 @@ public class ArenaControllerTest {
         //"a nova posição que foi passada tem o y igual a 4?"
         verify(hero, times(1)).setPosition(argThat(pos -> pos.getY() == 4));
     }
+
+    @Test
+    void testEnemiesMoveOnStep() throws IOException {
+        //preparation
+        //(já está feito no setUp: temos controller, arena mockada e game mockado)
+
+        //action
+        //simulamos um passo do jogo onde o utilizador NÃO carregou em nada (NONE)
+        controller.step(game, GUI.ACTION.NONE, 100);
+
+        //verification
+        //verificamos se o controller chamou o méthod moveEnemies() na arena
+        verify(arena, times(1)).moveEnemies();
+    }
 }

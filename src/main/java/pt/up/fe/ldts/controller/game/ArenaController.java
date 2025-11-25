@@ -29,6 +29,10 @@ public class ArenaController extends Controller<Arena> {
                 System.out.println("Torre construída!");
             }
         }
+
+        //adicionado para o game loop
+        //a cada passo do jogo, os inimigos devem mover-se
+        getModel().moveEnemies();
     }
 
     private void moveHero(Position position) {
