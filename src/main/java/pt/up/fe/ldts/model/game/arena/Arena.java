@@ -40,6 +40,8 @@ public class Arena {
         this.hero = hero;
     }
 
+    //getters e setters necessários para o teste morte-inimigo
+    public void setEnemies(List<Enemy> enemies) { this.enemies = enemies; }
     public List<Enemy> getEnemies() {
         return enemies;
     }
@@ -69,4 +71,11 @@ public class Arena {
         }
         return false;
     }
+
+    // lógica nova para detetar a morte dos inimigos
+    public void verifyMonsterDeaths() {
+        //remove da lista todos os inimigos cujo hp <= 0
+        enemies.removeIf(enemy -> enemy.getHp() <= 0);
+    }
+
 }

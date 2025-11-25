@@ -1,0 +1,82 @@
+package pt.up.fe.ldts.controller.game;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import pt.up.fe.ldts.gui.GUI;
+import pt.up.fe.ldts.model.Position;
+import pt.up.fe.ldts.model.game.arena.Arena;
+import pt.up.fe.ldts.model.game.elements.Hero;
+import pt.up.fe.ldts.model.game.elements.Tower;
+
+import java.io.IOException;
+
+//esta linha já inclui o verify, mock, when, etc.
+import static org.mockito.Mockito.*;
+
+public class ArenaControllerTest {
+    private ArenaController controller;
+    private Arena arena;
+    private GUI gui;
+
+    @BeforeEach
+    void setUp() {
+        //mocks : aqui criamos versões falsas da Arena e da GUI
+        arena = mock(Arena.class);
+        gui = mock(GUI.class);
+
+        //controller: aqui instanciamos o verdadeiro Controller com a Arena falsa
+        controller = new ArenaController(arena);
+    }
+
+    @Test
+    //aqui vamos testar se o jogo adiciona uma torre quando carregamos 'Enter'
+    void testAddTowerOnSelect() throws IOException {
+        //preparation
+        //criamos um hero falso (mock)
+        //o nosso hero está na posição (5, 5)
+        Hero hero = mock(Hero.class);
+        when(hero.getPosition()).thenReturn(new Position(5, 5));
+        when(arena.getHero()).thenReturn(hero);
+
+        //a posição (5,5) não está ocupada (pode construir)
+        when(arena.isOccupied(new Position(5, 5))).thenReturn(false);
+
+        //when
+        //o user pressiona SELECT
+        controller.step(gui, GUI.ACTION.SELECT, 100);
+
+        //verification
+        //verificamos se o método addTower foi chamado na Arena
+        //any(Tower.class) indica que qualquer torre pode ser construída, tanto faz
+        verify(arena, times(1)).addTower(any(Tower.class));
+    }
+
+    @Test
+    //aqui testamos se o herói anda para cima quando carregas na seta 'Cima'
+    void testMoveHeroUp() throws IOException {
+        //preparation
+        //criamos um herói falso na posição (5,5)
+        Hero hero = mock(Hero.class);
+        Position initialPos = new Position(5, 5);
+        Position upPos = new Position(5, 4);
+
+        when(hero.getPosition()).thenReturn(initialPos);
+        when(arena.getHero()).thenReturn(hero);
+
+        //a lógica do movimento:
+        //o Controller vai calcular: "Se estou em (5,5), 'Cima' é (5,4)".
+        //antes de mover, ele pergunta à Arena: "O (5,4) é uma parede?".
+        //aqui nós dizemos: "Não, o (5,4) é caminhável (isEmpty = true)".
+        when(arena.isEmpty(argThat(pos -> pos.getY() == 4))).thenReturn(true);
+
+        // action - movemos o controller para cima
+        controller.step(gui, GUI.ACTION.UP, 100);
+
+        // verification
+
+        //verificamos se o método 'setPosition' do herói foi chamado.
+        //o 'argThat(...)' é um verificador inteligente. ele confirma:
+        //"a nova posição que foi passada tem o Y igual a 4?"
+        verify(hero, times(1)).setPosition(argThat(pos -> pos.getY() == 4));
+    }
+}
