@@ -60,4 +60,13 @@ public class Arena {
         return position.getX() >= 0 && position.getX() < width &&
                 position.getY() >= 0 && position.getY() < height;
     }
+
+    public boolean isOccupied(Position position){
+        for(Tower tower:towers){
+            if(tower.getPosition().equals(position)){
+                return true;
+            }
+        }
+        return false;
+    }
 }
