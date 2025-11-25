@@ -29,6 +29,10 @@ public class Arena {
         //iniciar as listas vazias (senão dá erro ao tentar adicionar inimigos)
         this.enemies = new ArrayList<>();
         this.towers = new ArrayList<>();
+
+        // ADICIONADO TEMPORARIAMENTE
+        this.enemies.add(new Enemy(30, 10)); //cria um inimigo na posição (30, 10)
+        this.enemies.add(new Enemy(35, 12)); //cria outro
     }
 
     public int getWidth() { return width; }
