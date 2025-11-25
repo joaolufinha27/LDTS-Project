@@ -3,7 +3,15 @@ package pt.up.fe.ldts.model.game.elements;
 import pt.up.fe.ldts.model.Position;
 
 public class Tower extends Element {
+    private int damage = 10; // definimos um dano base
+
     public Tower(int x,int y){
         super(x,y);
+    }
+
+    //novo méthod que o teste exigiu - ataque-torre-inimigo
+    public void attack(Enemy enemy) {
+        //a lógica de interação
+        enemy.decreaseHealth(this.damage);
     }
 }
