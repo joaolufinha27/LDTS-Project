@@ -1,10 +1,9 @@
 package pt.up.fe.ldts.model.game.elements;
 
-import pt.up.fe.ldts.model.Position;
-
 public class Enemy extends Element{
     private int hp;
-
+    //valor base : cada inimigo dá 10 moedas
+    private int reward = 10;
 
     public Enemy(int x,int y){
         super(x,y);
@@ -20,5 +19,10 @@ public class Enemy extends Element{
     //damos a capacidade ao inimigo de sofrer dano -> "perder hp"
     public void decreaseHealth(int damage) {
         this.hp -= damage;
+    }
+
+    //method adicionado para o sistema de economia
+    public int getReward() {
+        return reward;
     }
 }

@@ -11,6 +11,7 @@ import java.util.List;
 public class Arena {
     private final int width;
     private final int height;
+    private int money; //saldo do user para construir torres, por exemplo
 
     private Hero hero;
 
@@ -20,11 +21,12 @@ public class Arena {
     public Arena(int width, int height) {
         this.width = width;
         this.height = height;
+        this.money = 100; //vamos começar o nosso jogo com 100 moedas
 
-        // Criar o Herói no centro
+        //criar o Herói no centro
         this.hero = new Hero(10, 10);
 
-        // Iniciar as listas vazias (senão dá erro ao tentar adicionar inimigos)
+        //iniciar as listas vazias (senão dá erro ao tentar adicionar inimigos)
         this.enemies = new ArrayList<>();
         this.towers = new ArrayList<>();
     }
@@ -54,8 +56,13 @@ public class Arena {
         enemies.add(enemy);
     }
 
+    //method addTower modificado para o sistema de economia funcionar
+    //agora apenas construímos uma torre se tivermos dinheiro suficiente
     public void addTower(Tower tower) {
-        towers.add(tower);
+        if (this.money >= tower.getCost()){
+            this.towers.add(tower);
+            this.money -= tower.getCost(); //tiramos ao saldo do user o custo da torre
+        }
     }
 
     public boolean isEmpty(Position position) {
@@ -77,5 +84,16 @@ public class Arena {
         //remove da lista todos os inimigos cujo hp <= 0
         enemies.removeIf(enemy -> enemy.getHp() <= 0);
     }
+
+    //méthods adicionados para o bom funcionamento do sistema de economia
+    //---------------------------------------------------------------------//
+    public int getMoney() { return money; }
+    public void setMoney(int money) { this.money = money; }
+    //este method é chamado quando um inimigo morre
+    public void processEnemyKill(Enemy enemy) {
+        this.money += enemy.getReward();
+    }
+    //----------------------------------------------------------------------//
+
 
 }

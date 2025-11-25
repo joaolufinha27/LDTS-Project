@@ -4,6 +4,7 @@ import pt.up.fe.ldts.model.Position;
 
 public class Tower extends Element {
     private int damage = 10; // definimos um dano base
+    private int cost = 50; //definimos um custo base da torre
 
     public Tower(int x,int y){
         super(x,y);
@@ -13,5 +14,10 @@ public class Tower extends Element {
     public void attack(Enemy enemy) {
         //a lógica de interação
         enemy.decreaseHealth(this.damage);
+    }
+
+    //method adicionado para o sistema de economia
+    public int getCost(){
+        return cost;
     }
 }
