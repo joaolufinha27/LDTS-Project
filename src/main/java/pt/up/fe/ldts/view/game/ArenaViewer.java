@@ -14,13 +14,13 @@ public class ArenaViewer extends Viewer<Arena> {
 
     @Override
     public void draw(Arena arena, GUI gui) {
-        // Desenhar Inimigos
+        //desenhar Inimigos
         drawElements(gui, arena.getEnemies(), new EnemyViewer());
 
-        // Desenhar Torres
+        //desenhar Torres
         drawElements(gui, arena.getTowers(), new TowerViewer());
 
-        // Desenhar Herói
+        //desenhar Herói
         new HeroViewer().draw(arena.getHero(), gui);
     }
 

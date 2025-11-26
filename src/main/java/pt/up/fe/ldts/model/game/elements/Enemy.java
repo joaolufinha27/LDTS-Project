@@ -1,5 +1,7 @@
 package pt.up.fe.ldts.model.game.elements;
 
+import pt.up.fe.ldts.model.Position;
+
 public class Enemy extends Element{
     private int hp;
     //valor base : cada inimigo dá 10 moedas
@@ -24,5 +26,12 @@ public class Enemy extends Element{
     //method adicionado para o sistema de economia
     public int getReward() {
         return reward;
+    }
+
+    //lógica simples: andar para a esquerda
+    //mais tarde, podemos mudar isto para seguir um caminho complexo
+    public void move() {
+        Position current = getPosition();
+        setPosition(new Position(current.getX() - 1, current.getY()));
     }
 }

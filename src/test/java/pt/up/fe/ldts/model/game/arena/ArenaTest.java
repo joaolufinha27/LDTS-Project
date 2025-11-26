@@ -44,4 +44,28 @@ public class ArenaTest {
         assertEquals(1, arena.getEnemies().size());
         assertEquals(aliveEnemy, arena.getEnemies().get(0));
     }
+
+
+    //teste para
+    @Test
+    public void testMoveEnemies() {
+        // preparation
+        //criamos uma arena com dimensões 40 por 20
+        Arena arena = new Arena(40, 20);
+        //criamos um inimigo verdadeiro na posição (10, 10)
+        Enemy enemy = new Enemy(10, 10);
+
+        List<Enemy> enemies = new ArrayList<>();
+        enemies.add(enemy);
+        arena.setEnemies(enemies);
+
+        //action
+        // vamos obrigar a Arena a ter um méthod para mover tudo
+        arena.moveEnemies();
+
+        //verification
+        //assumindo que eles andam para a esquerda (x diminui)
+        //a nova posição deve ser (9, 10)
+        assertEquals(9, enemy.getPosition().getX());
+    }
 }
