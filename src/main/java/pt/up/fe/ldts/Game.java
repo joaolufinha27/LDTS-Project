@@ -3,10 +3,12 @@ package pt.up.fe.ldts;
 import pt.up.fe.ldts.gui.LanternaGUI;
 import pt.up.fe.ldts.model.game.arena.Arena;
 import pt.up.fe.ldts.states.GameState;
+import pt.up.fe.ldts.states.MenuState;
 import pt.up.fe.ldts.states.State;
 import pt.up.fe.ldts.model.game.arena.ArenaLoader;
+import pt.up.fe.ldts.model.menu.Menu;
 
-import java.awt.*;
+import java.awt.FontFormatException;
 import java.io.IOException;
 import java.net.URISyntaxException;
 
@@ -15,12 +17,12 @@ public class Game {
     private State state;
 
     public Game() throws FontFormatException, IOException, URISyntaxException {
-        // 1. Cria a GUI (a tua interface isolada)
+        // Cria a GUI
         this.gui = new LanternaGUI(20, 20);
 
-        // 2. Cria o Estado Inicial (O Jogo com uma Arena de 20x20)
+        //Cria o Estado Inicial (O Jogo com uma Arena de 20x20)
         Arena arena = new ArenaLoader().createArenaFromFile("level1.txt");
-        this.state = new GameState(arena);
+        this.state = new MenuState(new Menu());
     }
 
     public static void main(String[] args) throws IOException, FontFormatException, URISyntaxException {
@@ -34,7 +36,7 @@ public class Game {
         while (this.state != null) {
             long startTime = System.currentTimeMillis();
 
-            // 3. AQUI ESTÁ A MAGIA!
+
             // O Game manda o Estado avançar.
             // O Estado manda o Controller ler teclas e o Viewer desenhar.
             state.step(this, gui, startTime);

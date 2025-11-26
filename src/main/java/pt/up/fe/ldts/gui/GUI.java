@@ -15,4 +15,5 @@ public interface GUI {
     void clear();
     void refresh() throws IOException;
     void close() throws IOException;
+    void drawText(Position position, String text, String color);
 }

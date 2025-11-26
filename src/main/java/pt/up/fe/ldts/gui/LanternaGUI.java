@@ -64,4 +64,10 @@ public class LanternaGUI implements GUI {
 
         return ACTION.NONE;
     }
+    @Override
+    public void drawText(pt.up.fe.ldts.model.Position position, String text, String color) {
+        TextGraphics tg = screen.newTextGraphics();
+        tg.setForegroundColor(TextColor.Factory.fromString(color));
+        tg.putString(position.getX(), position.getY(), text);
+    }
 }
