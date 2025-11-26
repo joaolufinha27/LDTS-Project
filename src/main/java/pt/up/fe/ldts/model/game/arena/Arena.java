@@ -4,8 +4,9 @@ import pt.up.fe.ldts.model.Position;
 import pt.up.fe.ldts.model.game.elements.Hero;
 import pt.up.fe.ldts.model.game.elements.Tower;
 import pt.up.fe.ldts.model.game.elements.Enemy;
+import pt.up.fe.ldts.model.game.elements.Wall;
 
-import java.util.ArrayList; // <--- Não te esqueças disto para as listas
+import java.util.ArrayList;
 import java.util.List;
 
 public class Arena {
@@ -17,6 +18,7 @@ public class Arena {
 
     private List<Enemy> enemies;
     private List<Tower> towers;
+    private List<Wall> walls;
 
     public Arena(int width, int height) {
         this.width = width;
@@ -29,6 +31,7 @@ public class Arena {
         //iniciar as listas vazias (senão dá erro ao tentar adicionar inimigos)
         this.enemies = new ArrayList<>();
         this.towers = new ArrayList<>();
+        this.walls = new ArrayList<>();
 
         // ADICIONADO TEMPORARIAMENTE
         this.enemies.add(new Enemy(30, 10)); //cria um inimigo na posição (30, 10)
@@ -69,6 +72,10 @@ public class Arena {
         }
     }
 
+    public List<Wall> getWalls() { return walls; }
+    public void setWalls(List<Wall> walls) { this.walls = walls; }
+    public void addWall(Wall wall) { walls.add(wall); }
+
     public boolean isEmpty(Position position) {
         return position.getX() >= 0 && position.getX() < width &&
                 position.getY() >= 0 && position.getY() < height;
@@ -79,6 +86,9 @@ public class Arena {
             if(tower.getPosition().equals(position)){
                 return true;
             }
+        }
+        for (Wall wall : walls) {
+            if (wall.getPosition().equals(position)) return true;
         }
         return false;
     }

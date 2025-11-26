@@ -11,8 +11,11 @@ import java.io.IOException;
 
 public class ArenaController extends Controller<Arena> {
 
+    private long lastMovement;//variável para controlar o tempo dos inimigos
+
     public ArenaController(Arena arena) {
         super( arena);
+        this.lastMovement = 0;
     }
 
     public void step(Game game, GUI.ACTION action, long time) throws IOException {
@@ -27,12 +30,22 @@ public class ArenaController extends Controller<Arena> {
             if(!getModel().isOccupied(target)){
                 getModel().addTower(new Tower(target.getX(), target.getY()));
                 System.out.println("Torre construída!");
+            }else {
+                System.out.println("Não podes construir aqui!");
             }
         }
 
-        //adicionado para o game loop
-        //a cada passo do jogo, os inimigos devem mover-se
-        getModel().moveEnemies();
+        //Sair do Jogo
+        if (action == GUI.ACTION.QUIT) {
+            game.setState(null);
+        }
+
+        // Movimento dos Inimigos (Com Temporizador!)
+        // Só se movem se tiverem passado 500ms desde a última vez
+        if (time - lastMovement > 500) {
+            getModel().moveEnemies();
+            lastMovement = time;
+        }
     }
 
     private void moveHero(Position position) {

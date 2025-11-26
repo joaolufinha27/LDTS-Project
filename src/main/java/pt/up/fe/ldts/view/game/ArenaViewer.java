@@ -14,6 +14,8 @@ public class ArenaViewer extends Viewer<Arena> {
 
     @Override
     public void draw(Arena arena, GUI gui) {
+        // desenhar Paredes
+        drawElements(gui, arena.getWalls(), new WallViewer());
         //desenhar Inimigos
         drawElements(gui, arena.getEnemies(), new EnemyViewer());
 

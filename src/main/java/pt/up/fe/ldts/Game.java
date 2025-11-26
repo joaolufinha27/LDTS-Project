@@ -4,6 +4,7 @@ import pt.up.fe.ldts.gui.LanternaGUI;
 import pt.up.fe.ldts.model.game.arena.Arena;
 import pt.up.fe.ldts.states.GameState;
 import pt.up.fe.ldts.states.State;
+import pt.up.fe.ldts.model.game.arena.ArenaLoader;
 
 import java.awt.*;
 import java.io.IOException;
@@ -18,7 +19,8 @@ public class Game {
         this.gui = new LanternaGUI(20, 20);
 
         // 2. Cria o Estado Inicial (O Jogo com uma Arena de 20x20)
-        this.state = new GameState(new Arena(20, 20));
+        Arena arena = new ArenaLoader().createArenaFromFile("level1.txt");
+        this.state = new GameState(arena);
     }
 
     public static void main(String[] args) throws IOException, FontFormatException, URISyntaxException {
