@@ -8,6 +8,7 @@ import pt.up.fe.ldts.model.Position;
 import pt.up.fe.ldts.model.game.arena.Arena;
 import pt.up.fe.ldts.model.game.elements.Hero;
 import pt.up.fe.ldts.model.game.elements.Tower;
+import pt.up.fe.ldts.model.game.elements.Enemy;
 
 import java.io.IOException;
 
@@ -139,5 +140,22 @@ public class ArenaControllerTest {
         // Verification
         // Garantimos que o setPosition NUNCA foi chamado
         verify(hero, never()).setPosition(any());
+    }
+
+    private void towerAttack() {
+        for (Tower tower : getModel().getTowers()) {
+            for (Enemy enemy : getModel().getEnemies()) {
+                // Calcula a distância (Matemática simples: |x1-x2| + |y1-y2|)
+                int distance = Math.abs(tower.getPosition().getX() - enemy.getPosition().getX()) +
+                        Math.abs(tower.getPosition().getY() - enemy.getPosition().getY());
+
+                // Se o inimigo estiver perto (3 quadrados ou menos)
+                if (distance <= 3) {
+                    enemy.decreaseHealth(10); // Tira 10 de vida
+                }
+            }
+        }
+        // Remove os mortos do jogo
+        getModel().verifyMonsterDeaths();
     }
 }
