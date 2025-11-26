@@ -112,8 +112,18 @@ public class Arena {
 
     // lógica nova para detetar a morte dos inimigos
     public void verifyMonsterDeaths() {
-        //remove da lista todos os inimigos cujo hp <= 0
-        enemies.removeIf(enemy -> enemy.getHp() <= 0);
+        //identificar todos os inimigos que morreram
+        List<Enemy> deadEnemies = new ArrayList<>();
+        for (Enemy enemy : enemies) {
+            if (enemy.getHp() <= 0) {
+                deadEnemies.add(enemy);
+            }
+        }
+        // 2. Processar o dinheiro e remover da lista principal
+        for (Enemy enemy : deadEnemies) {
+            enemies.remove(enemy);
+            processEnemyKill(enemy);
+        }
     }
 
     //méthods adicionados para o bom funcionamento do sistema de economia

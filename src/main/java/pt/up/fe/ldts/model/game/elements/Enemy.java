@@ -9,8 +9,8 @@ import java.util.Random;
 
 public class Enemy extends Element{
     private int hp;
-    //valor base : cada inimigo dá 10 moedas
-    private int reward = 10;
+    //valor base : cada inimigo dá 40 moedas
+    private int reward = 40;
     private Position lastPosition;
 
     public Enemy(int x,int y){
