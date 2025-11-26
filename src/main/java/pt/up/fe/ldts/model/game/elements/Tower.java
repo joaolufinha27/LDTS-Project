@@ -3,7 +3,7 @@ package pt.up.fe.ldts.model.game.elements;
 import pt.up.fe.ldts.model.Position;
 
 public class Tower extends Element {
-    private int damage = 10; // definimos um dano base
+    private int damage = 34; // definimos um dano base
     private int cost = 50; //definimos um custo base da torre
 
     public Tower(int x,int y){

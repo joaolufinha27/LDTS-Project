@@ -6,6 +6,7 @@ import pt.up.fe.ldts.controller.Controller;
 import pt.up.fe.ldts.model.game.arena.Arena;
 import pt.up.fe.ldts.model.Position;
 import pt.up.fe.ldts.model.game.elements.Tower;
+import pt.up.fe.ldts.model.game.elements.Enemy;
 
 import java.io.IOException;
 
@@ -58,6 +59,7 @@ public class ArenaController extends Controller<Arena> {
         // Só se movem se tiverem passado 500ms desde a última vez
         if (time - lastMovement > 500) {
             getModel().moveEnemies();
+            towerAttack();
             lastMovement = time;
         }
     }
@@ -66,6 +68,24 @@ public class ArenaController extends Controller<Arena> {
         if (getModel().isInBounds(position)) {
             getModel().getHero().setPosition(position);
         }
+    }
+
+    private void towerAttack() {
+        for (Tower tower : getModel().getTowers()) {
+            for (Enemy enemy : getModel().getEnemies()) {
+                // Calcula a distância
+                int distance = Math.abs(tower.getPosition().getX() - enemy.getPosition().getX()) +
+                        Math.abs(tower.getPosition().getY() - enemy.getPosition().getY());
+
+                // Se o inimigo estiver a 3 casas ou menos
+                if (distance <= 3) {
+                    enemy.decreaseHealth(5);// Tira 5 de vida
+                    break;
+                }
+            }
+        }
+        // Remove os mortos e dá dinheiro
+        getModel().verifyMonsterDeaths();
     }
 
 }
