@@ -32,7 +32,7 @@ public class ArenaControllerTest {
     }
 
     @Test
-    //aqui vamos testar se o jogo adiciona uma torre quando carregamos 'Enter'
+        //aqui vamos testar se o jogo adiciona uma torre quando carregamos 'Enter'
     void testAddTowerOnSelect() throws IOException {
         //preparation
         //criamos um hero falso (mock)
@@ -68,7 +68,7 @@ public class ArenaControllerTest {
     }
 
     @Test
-    //aqui testamos se o herói anda para cima quando carregas na seta 'Cima'
+        //aqui testamos se o herói anda para cima quando carregas na seta 'Cima'
     void testMoveHeroUp() throws IOException {
         //preparation
         //criamos um herói falso na posição (5,5)
@@ -108,5 +108,36 @@ public class ArenaControllerTest {
         //verification
         //verificamos se o controller chamou o méthod moveEnemies() na arena
         verify(arena, times(1)).moveEnemies();
+    }
+
+    @Test
+    void testCannotBuildOnOccupiedCell() throws IOException {
+        Hero hero = mock(Hero.class);
+        when(hero.getPosition()).thenReturn(new Position(5, 5));
+        when(arena.getHero()).thenReturn(hero);
+
+        // Dizemos que JÁ ESTÁ OCUPADO
+        when(arena.isOccupied(any(Position.class))).thenReturn(true);
+
+        controller.step(game, GUI.ACTION.SELECT, 100);
+
+        // Garantimos que o addTower NUNCA foi chamado
+        verify(arena, never()).addTower(any());
+    }
+
+    @Test
+    void testMoveHeroToWall() throws IOException {
+        Hero hero = mock(Hero.class);
+        when(hero.getPosition()).thenReturn(new Position(5, 5));
+        when(arena.getHero()).thenReturn(hero);
+
+        // Dizemos que a posição (5, 4) NÃO é válida (parede ou fora do mapa)
+        when(arena.isInBounds(argThat(pos -> pos.getY() == 4))).thenReturn(false);
+        // ou when(arena.isEmpty(...)).thenReturn(false);
+        controller.step(game, GUI.ACTION.UP, 100);
+
+        // Verification
+        // Garantimos que o setPosition NUNCA foi chamado
+        verify(hero, never()).setPosition(any());
     }
 }
