@@ -35,11 +35,15 @@ public class ArenaController extends Controller<Arena> {
                 }
             }
             if (wallToDestroy != null) {
-                // Removemos a parede
-                getModel().getWalls().remove(wallToDestroy);
-                // Adicionamos a Torre no mesmo sítio
-                getModel().addTower(new Tower(target.getX(), target.getY()));
-                System.out.println("Construíste uma torre!");
+                Tower newTower = new Tower(target.getX(), target.getY());
+                if (getModel().addTower(newTower)) {
+                    //Só removemos a parede SE a torre for aceite(tem dinheiro)
+                    getModel().getWalls().remove(wallToDestroy);
+                    System.out.println("Parede transformada em Torre!");
+                } else {
+                    System.out.println("Não tens dinheiro suficiente!");
+                    // A parede fica quieta onde está
+                }
             } else {
                 System.out.println("Só podes construir em cima de terreno (#)!");
             }

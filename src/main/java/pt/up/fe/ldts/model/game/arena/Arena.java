@@ -65,11 +65,13 @@ public class Arena {
 
     //method addTower modificado para o sistema de economia funcionar
     //agora apenas construímos uma torre se tivermos dinheiro suficiente
-    public void addTower(Tower tower) {
+    public boolean addTower(Tower tower) {
         if (this.money >= tower.getCost()){
             this.towers.add(tower);
             this.money -= tower.getCost(); //tiramos ao saldo do user o custo da torre
+            return true;
         }
+        return false;
     }
 
     public List<Wall> getWalls() { return walls; }
