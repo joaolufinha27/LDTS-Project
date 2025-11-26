@@ -9,6 +9,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
 
 public class ArenaTest {
 
@@ -52,11 +54,11 @@ public class ArenaTest {
         // preparation
         //criamos uma arena com dimensões 40 por 20
         Arena arena = new Arena(40, 20);
-        //criamos um inimigo verdadeiro na posição (10, 10)
-        Enemy enemy = new Enemy(10, 10);
+        //criamos um Mock
+        Enemy enemyMock = Mockito.mock(Enemy.class);
 
         List<Enemy> enemies = new ArrayList<>();
-        enemies.add(enemy);
+        enemies.add(enemyMock);
         arena.setEnemies(enemies);
 
         //action
@@ -64,8 +66,7 @@ public class ArenaTest {
         arena.moveEnemies();
 
         //verification
-        //assumindo que eles andam para a esquerda (x diminui)
-        //a nova posição deve ser (9, 10)
-        assertEquals(9, enemy.getPosition().getX());
+        //verificamos se a Arena chamou o metodo move(arena) corretamente
+        verify(enemyMock, times(1)).move(arena);
     }
 }

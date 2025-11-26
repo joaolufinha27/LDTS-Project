@@ -41,6 +41,19 @@ public class ArenaControllerTest {
         when(hero.getPosition()).thenReturn(new Position(5, 5));
         when(arena.getHero()).thenReturn(hero);
 
+        //criamos uma parede
+        pt.up.fe.ldts.model.game.elements.Wall wall = new pt.up.fe.ldts.model.game.elements.Wall(5, 5);
+
+        // criamos uma lista com essa parede
+        java.util.List<pt.up.fe.ldts.model.game.elements.Wall> walls = new java.util.ArrayList<>();
+        walls.add(wall);
+
+        // dizemos à Arena para devolver essa lista quando pedirem as paredes
+        when(arena.getWalls()).thenReturn(walls);
+
+        // também precisamos de simular que há dinheiro suficiente
+        when(arena.addTower(any(Tower.class))).thenReturn(true);
+
         //a posição (5,5) não está ocupada (pode construir)
         when(arena.isOccupied(new Position(5, 5))).thenReturn(false);
 
@@ -70,8 +83,7 @@ public class ArenaControllerTest {
         //o Controller vai calcular: "Se estou em (5,5), 'Cima' é (5,4)".
         //antes de mover, ele pergunta à Arena: "O (5,4) é uma parede?".
         //aqui nós dizemos: "Não, o (5,4) é caminhável (isEmpty = true)".
-        when(arena.isEmpty(argThat(pos -> pos.getY() == 4))).thenReturn(true);
-
+        when(arena.isInBounds(argThat(pos -> pos.getY() == 4))).thenReturn(true);
         // action - movemos o controller para cima
         controller.step(game, GUI.ACTION.UP, 100);
 
@@ -86,11 +98,12 @@ public class ArenaControllerTest {
     @Test
     void testEnemiesMoveOnStep() throws IOException {
         //preparation
+        long time = 1000;
         //(já está feito no setUp: temos controller, arena mockada e game mockado)
 
         //action
         //simulamos um passo do jogo onde o utilizador NÃO carregou em nada (NONE)
-        controller.step(game, GUI.ACTION.NONE, 100);
+        controller.step(game, GUI.ACTION.NONE, time);
 
         //verification
         //verificamos se o controller chamou o méthod moveEnemies() na arena
