@@ -27,11 +27,21 @@ public class ArenaController extends Controller<Arena> {
 
         if(action == GUI.ACTION.SELECT){
             Position target = getModel().getHero().getPosition();
-            if(!getModel().isOccupied(target)){
+            pt.up.fe.ldts.model.game.elements.Wall wallToDestroy = null;
+            for (pt.up.fe.ldts.model.game.elements.Wall wall : getModel().getWalls()) {
+                if (wall.getPosition().equals(target)) {
+                    wallToDestroy = wall;
+                    break;
+                }
+            }
+            if (wallToDestroy != null) {
+                // Removemos a parede
+                getModel().getWalls().remove(wallToDestroy);
+                // Adicionamos a Torre no mesmo sítio
                 getModel().addTower(new Tower(target.getX(), target.getY()));
-                System.out.println("Torre construída!");
-            }else {
-                System.out.println("Não podes construir aqui!");
+                System.out.println("Construíste uma torre!");
+            } else {
+                System.out.println("Só podes construir em cima de terreno (#)!");
             }
         }
 
@@ -49,7 +59,7 @@ public class ArenaController extends Controller<Arena> {
     }
 
     private void moveHero(Position position) {
-        if (getModel().isEmpty(position)) {
+        if (getModel().isInBounds(position)) {
             getModel().getHero().setPosition(position);
         }
     }

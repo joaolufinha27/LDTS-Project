@@ -77,6 +77,21 @@ public class Arena {
     public void addWall(Wall wall) { walls.add(wall); }
 
     public boolean isEmpty(Position position) {
+        if (!isInBounds(position)) return false;
+
+        // 2. Verifica PAREDES (CRUCIAL para os inimigos seguirem a estrada)
+        for (Wall wall : walls) {
+            if (wall.getPosition().equals(position)) return false;
+        }
+
+        // 3. Verifica TORRES
+        for (Tower tower : towers) {
+            if (tower.getPosition().equals(position)) return false;
+        }
+
+        return true;
+    }
+    public boolean isInBounds(Position position) {
         return position.getX() >= 0 && position.getX() < width &&
                 position.getY() >= 0 && position.getY() < height;
     }
@@ -113,7 +128,7 @@ public class Arena {
     //utilizado para a feature do movimento dos inimigos
     public void moveEnemies() {
         for (Enemy enemy : enemies) {
-            enemy.move();
+            enemy.move(this);
         }
     }
 

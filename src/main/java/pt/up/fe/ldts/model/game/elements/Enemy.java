@@ -1,15 +1,22 @@
 package pt.up.fe.ldts.model.game.elements;
 
 import pt.up.fe.ldts.model.Position;
+import pt.up.fe.ldts.model.game.arena.Arena;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 public class Enemy extends Element{
     private int hp;
     //valor base : cada inimigo dá 10 moedas
     private int reward = 10;
+    private Position lastPosition;
 
     public Enemy(int x,int y){
         super(x,y);
         this.hp = 100;
+        this.lastPosition = null;
     }
 
     //meireles:mudei para public para ser acessível
@@ -30,8 +37,35 @@ public class Enemy extends Element{
 
     //lógica simples: andar para a esquerda
     //mais tarde, podemos mudar isto para seguir um caminho complexo
-    public void move() {
+    public void move(Arena arena) {
         Position current = getPosition();
-        setPosition(new Position(current.getX() - 1, current.getY()));
+        List<Position> possibleMoves = new ArrayList<>();
+
+        // Tenta ver as 4 direções possíveis
+        checkMove(current.getUp(), arena, possibleMoves);
+        checkMove(current.getDown(), arena, possibleMoves);
+        checkMove(current.getLeft(), arena, possibleMoves);
+        checkMove(current.getRight(), arena, possibleMoves);
+
+        // Se houver caminhos válidos, escolhe um
+        if (!possibleMoves.isEmpty()) {
+            Random random = new Random();
+            // Escolhe aleatoriamente (útil se houver bifurcações)
+            Position next = possibleMoves.get(random.nextInt(possibleMoves.size()));
+
+            this.lastPosition = current; // Atualiza o histórico
+            this.setPosition(next);      // Move-se
+        }
+    }
+    private void checkMove(Position pos, Arena arena, List<Position> possibleMoves) {
+        // Só adiciona à lista se:
+        // For um espaço vazio
+        // Não for a posição de onde acabou de vir (lastPosition)
+        if (arena.isEmpty(pos)) {
+            if (lastPosition == null || !pos.equals(lastPosition)) {
+                    possibleMoves.add(pos);
+            }
+        }
     }
 }
+
