@@ -19,7 +19,6 @@ public class Enemy extends Element{
         this.lastPosition = null;
     }
 
-    //meireles:mudei para public para ser acessível
     public int getHp(){
         return hp;
     }
