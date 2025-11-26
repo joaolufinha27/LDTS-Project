@@ -4,6 +4,7 @@ import pt.up.fe.ldts.gui.GUI;
 import pt.up.fe.ldts.model.game.arena.Arena;
 import pt.up.fe.ldts.model.game.elements.Element;
 import pt.up.fe.ldts.view.Viewer;
+import pt.up.fe.ldts.model.Position;
 
 import java.util.List;
 
@@ -24,6 +25,7 @@ public class ArenaViewer extends Viewer<Arena> {
 
         //desenhar Herói
         new HeroViewer().draw(arena.getHero(), gui);
+        gui.drawText(new Position(0, 19), "Money: " + arena.getMoney(), "#FFD700");
     }
 
     private <T extends Element> void drawElements(GUI gui, List<T> elements, ElementViewer<T> viewer) {
