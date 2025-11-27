@@ -13,3 +13,10 @@ Economia: Saldo e custo das torres./
 Combate: Torres aplicam dano aos inimigos próximos (distance <= 3)./
 Limpeza: Inimigos com HP <=0 são removidos./
 Input/Output: Níveis carregados a partir de ficheiros de texto (.txt).
+
+## Screenshots (Mockups)
+> *Nota: Capturas de ecrã do estado atual do jogo.*
+
+![Menu Principal](docs/Menu_Principal.png)
+
+![Gameplay](docs/Jogo.png)
