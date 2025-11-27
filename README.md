@@ -11,5 +11,5 @@ Movimento: Cursor (Herói) com movimento livre sobre o cenário./
 Construção: Substituição de elementos de cenário (Walls) por Torres mediante custo em moeda./
 Economia: Saldo e custo das torres./
 Combate: Torres aplicam dano aos inimigos próximos (distance <= 3)./
-Limpeza: Inimigos com HP $\leq 0$ são removidos./
+Limpeza: Inimigos com HP <=0 são removidos./
 Input/Output: Níveis carregados a partir de ficheiros de texto (.txt).
