@@ -143,8 +143,8 @@ public class ArenaControllerTest {
     }
 
     private void towerAttack() {
-        for (Tower tower : getModel().getTowers()) {
-            for (Enemy enemy : getModel().getEnemies()) {
+        for (Tower tower : arena.getTowers()) {
+            for (Enemy enemy : arena.getEnemies()) {
                 // Calcula a distância (Matemática simples: |x1-x2| + |y1-y2|)
                 int distance = Math.abs(tower.getPosition().getX() - enemy.getPosition().getX()) +
                         Math.abs(tower.getPosition().getY() - enemy.getPosition().getY());
@@ -156,6 +156,6 @@ public class ArenaControllerTest {
             }
         }
         // Remove os mortos do jogo
-        getModel().verifyMonsterDeaths();
+        arena.verifyMonsterDeaths();
     }
 }

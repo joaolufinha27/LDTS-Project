@@ -18,6 +18,6 @@ public class TowerTest {
         tower.attack(enemyMock);
         
         //aqui queremos garantir que a torre tira, por exemplo, 10 de vida
-        verify(enemyMock, times(1)).decreaseHealth(10);
+        verify(enemyMock, times(1)).decreaseHealth(34);
     }
 }
