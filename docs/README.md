@@ -2,7 +2,7 @@
 
 Um jogo de estratégia clássico onde o objetivo é impedir que ondas de inimigos cheguem à base. O jogador deve gerir os seus recursos (dinheiro) para posicionar torres defensivas no mapa, criando um labirinto mortal para os adversários.
 
-Este projeto foi desenvolvido por Tiago Meireles (*up20240364@fe.up.pt*), Miguel Frias (*up202406974@fe.up.pt*) e João Lufinha (*up202406972@fe.up.pt*) para LDTS 2024/25.
+Este projeto foi desenvolvido por Tiago Meireles (*up20240364@fe.up.pt*), Miguel Frias (*up202406974@fe.up.pt*) e João Pereira (*up202406972@fe.up.pt*) para LDTS 2024/25.
 
 ### IMPLEMENTED FEATURES
 
@@ -13,8 +13,6 @@ Este projeto foi desenvolvido por Tiago Meireles (*up20240364@fe.up.pt*), Miguel
 - **Sistema de Colisões** - O cursor não pode atravessar os limites e não se podem construir torres em cima de outras.
 - **Carregamento de Mapa** - O nível é lido a partir de um ficheiro de texto, permitindo desenhar o mapa facilmente.
 
-> [SCREENSHOT 1 DO MENU AQUI - ex: ![Menu](../docs/Menu_Principal.png)]
-> [SCREENSHOT 2 DO JOGO AQUI - ex: ![Gameplay](../docs/Jogo.png)]
 
 ### PLANNED FEATURES
 
@@ -70,7 +68,7 @@ Temos uma classe abstrata `State` e subclasses concretas `MenuState` e `GameStat
 
 **Consequences**
 - O código do Loop Principal (`Game.java`) fica muito simples e limpo.
-- É essencial adicionar novos estados (como "Settings" ou "GameOver") sem estragar o código existente.
+- É fácil adicionar novos estados (como "Settings" ou "GameOver") sem estragar o código existente.
 
 ### KNOWN CODE SMELLS
 
