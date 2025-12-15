@@ -13,6 +13,7 @@ public class Arena {
     private final int width;
     private final int height;
     private int money; //saldo do user para construir torres, por exemplo
+    private int baseHealth = 100;
 
     private Hero hero;
 
@@ -40,6 +41,13 @@ public class Arena {
 
     public int getWidth() { return width; }
     public int getHeight() { return height; }
+    public int getBaseHealth() {return baseHealth;}
+
+    public void takeDamage(int damage) {
+        this.baseHealth -= damage;
+        if (this.baseHealth < 0) this.baseHealth = 0;
+        System.out.println("Base atacada! Vida restante: " + baseHealth);
+    }
 
     public Hero getHero() {
         return hero;
@@ -139,9 +147,20 @@ public class Arena {
     //para comandar o movimento dos inimifos
     //utilizado para a feature do movimento dos inimigos
     public void moveEnemies() {
+        List<Enemy> enemiesReachedBase = new ArrayList<>();
+
         for (Enemy enemy : enemies) {
             enemy.move(this);
-        }
-    }
 
+            // EXEMPLO: Se o inimigo chegar à posição do Herói (Base)
+            if (enemy.getPosition().equals(hero.getPosition())) {
+                takeDamage(enemy.getDamageToBase()); // Base sofre dano
+                enemiesReachedBase.add(enemy);       // Marca inimigo para morrer
+                System.out.println("Inimigo atingiu a base!");
+            }
+        }
+
+        // Remove os inimigos que se "suicidaram" contra a base
+        enemies.removeAll(enemiesReachedBase);
+    }
 }

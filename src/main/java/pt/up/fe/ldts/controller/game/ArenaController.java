@@ -8,19 +8,17 @@ import pt.up.fe.ldts.model.Position;
 import pt.up.fe.ldts.model.game.elements.Tower;
 import pt.up.fe.ldts.model.game.elements.Enemy;
 import pt.up.fe.ldts.model.game.elements.Wall;
+import pt.up.fe.ldts.model.game.elements.strategies.SimpleAttackStrategy;
 
 import java.io.IOException;
 
 public class ArenaController extends Controller<Arena> {
 
     private static final long TIME_BETWEEN_MOVES = 500;
-    private static final int TOWER_DAMAGE = 5;
-    private static final int TOWER_RANGE = 3;
-
     private long lastMovement;//variável para controlar o tempo dos inimigos
 
     public ArenaController(Arena arena) {
-        super( arena);
+        super(arena);
         this.lastMovement = 0;
     }
 
@@ -46,7 +44,12 @@ public class ArenaController extends Controller<Arena> {
         if (time - lastMovement > TIME_BETWEEN_MOVES) {
             getModel().moveEnemies();
             towerAttack();
+            if (getModel().getBaseHealth() <= 0) {
+                System.out.println("GAME OVER! A Base foi destruída.");
+                game.setState(null);
+            }
             lastMovement = time;
+
         }
     }
 
@@ -65,6 +68,7 @@ public class ArenaController extends Controller<Arena> {
 
             if (wallToDestroy != null) {
                 Tower newTower = new Tower(target.getX(), target.getY());
+                newTower.setStrategy((new SimpleAttackStrategy()));
 
                 // Tenta adicionar a torre (verifica se tem dinheiro)
                 if (getModel().addTower(newTower)) {
@@ -86,17 +90,7 @@ public class ArenaController extends Controller<Arena> {
 
     private void towerAttack() {
         for (Tower tower : getModel().getTowers()) {
-            for (Enemy enemy : getModel().getEnemies()) {
-                // Calcula a distância
-                int distance = Math.abs(tower.getPosition().getX() - enemy.getPosition().getX()) +
-                        Math.abs(tower.getPosition().getY() - enemy.getPosition().getY());
-
-                // Se o inimigo estiver a 3 casas ou menos
-                if (distance <= TOWER_RANGE) {
-                    enemy.decreaseHealth(TOWER_DAMAGE);// Tira 5 de vida
-                    break;
-                }
-            }
+            tower.executeStrategy(getModel());
         }
         // Remove os mortos e dá dinheiro
         getModel().verifyMonsterDeaths();

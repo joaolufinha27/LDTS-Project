@@ -11,6 +11,7 @@ public class Enemy extends Element{
     private int hp;
     //valor base : cada inimigo dá 40 moedas
     private int reward = 40;
+    private int damageToBase = 10;
     private Position lastPosition;
 
     public Enemy(int x,int y){
@@ -33,6 +34,8 @@ public class Enemy extends Element{
     public int getReward() {
         return reward;
     }
+
+    public int getDamageToBase(){return damageToBase;}
 
     //lógica simples: andar para a esquerda
     //mais tarde, podemos mudar isto para seguir um caminho complexo
