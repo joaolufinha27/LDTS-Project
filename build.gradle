@@ -1,13 +1,14 @@
 plugins {
     id 'java'
     id 'application' // Permite correr o jogo com "gradlew run"
+    id 'info.solidsoft.pitest' version '1.15.0'
 }
 
 group = 'pt.up.fe.ldts'
 version = '1.0-SNAPSHOT'
 
 repositories {
-    mavenCentral() // Onde ele vai buscar o Lanterna e o JUnit
+    mavenCentral()
 }
 
 dependencies {
@@ -25,12 +26,23 @@ test {
     useJUnitPlatform() // Importante para o JUnit 5 funcionar
 }
 
+pitest {
+    junit5PluginVersion = '1.2.1'
+    targetClasses = ['pt.up.fe.ldts.*']  // Classes a testar
+    threads = 4
+    outputFormats = ['XML', 'HTML']
+    timestampedReports = false
+}
+
 application {
-    // ATENÇÃO: Isto tem de bater certo com a estrutura de pastas que criaste
     mainClass = 'pt.up.fe.ldts.Game'
 }
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaExec) {
+    jvmArgs = ['-Dfile.encoding=UTF-8']
 }

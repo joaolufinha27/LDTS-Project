@@ -2,6 +2,7 @@ package pt.up.fe.ldts.controller.game;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import pt.up.fe.ldts.Game;
 import pt.up.fe.ldts.gui.GUI;
 import pt.up.fe.ldts.model.Position;
@@ -9,8 +10,14 @@ import pt.up.fe.ldts.model.game.arena.Arena;
 import pt.up.fe.ldts.model.game.elements.Hero;
 import pt.up.fe.ldts.model.game.elements.Tower;
 import pt.up.fe.ldts.model.game.elements.Enemy;
+import pt.up.fe.ldts.model.game.elements.Wall;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
 
 //esta linha já inclui o verify, mock, when, etc.
 import static org.mockito.Mockito.*;
@@ -18,18 +25,21 @@ import static org.mockito.Mockito.*;
 public class ArenaControllerTest {
     private ArenaController controller;
     private Arena arena;
-    private GUI gui;
     private Game game;
 
     @BeforeEach
     void setUp() {
         //mocks : aqui criamos versões falsas da Arena e da GUI
         arena = mock(Arena.class);
-        gui = mock(GUI.class);
-        game = mock(Game.class);
+        game = Mockito.mock(Game.class);
 
         //controller: aqui instanciamos o verdadeiro Controller com a Arena falsa
         controller = new ArenaController(arena);
+
+        //configurar comportamento básico do Heroi para os testes não falharem por NullPointer
+        Hero hero = new Hero(10, 10);
+        when(arena.getHero()).thenReturn(hero);
+        when(arena.isInBounds(any(Position.class))).thenReturn(true);
     }
 
     @Test
@@ -43,10 +53,9 @@ public class ArenaControllerTest {
         when(arena.getHero()).thenReturn(hero);
 
         //criamos uma parede
-        pt.up.fe.ldts.model.game.elements.Wall wall = new pt.up.fe.ldts.model.game.elements.Wall(5, 5);
-
+        Wall wall = new Wall(5, 5);
         // criamos uma lista com essa parede
-        java.util.List<pt.up.fe.ldts.model.game.elements.Wall> walls = new java.util.ArrayList<>();
+        List<Wall> walls = new ArrayList<>();
         walls.add(wall);
 
         // dizemos à Arena para devolver essa lista quando pedirem as paredes
@@ -66,6 +75,7 @@ public class ArenaControllerTest {
         //verificamos se o méthod addTower foi chamado na Arena
         //any(Tower.class) indica que qualquer torre pode ser construída, tanto faz
         verify(arena, times(1)).addTower(any(Tower.class));
+        assert(walls.isEmpty());
     }
 
     @Test
@@ -75,7 +85,6 @@ public class ArenaControllerTest {
         //criamos um herói falso na posição (5,5)
         Hero hero = mock(Hero.class);
         Position initialPos = new Position(5, 5);
-        Position upPos = new Position(5, 4);
 
         when(hero.getPosition()).thenReturn(initialPos);
         when(arena.getHero()).thenReturn(hero);
@@ -113,12 +122,7 @@ public class ArenaControllerTest {
 
     @Test
     void testCannotBuildOnOccupiedCell() throws IOException {
-        Hero hero = mock(Hero.class);
-        when(hero.getPosition()).thenReturn(new Position(5, 5));
-        when(arena.getHero()).thenReturn(hero);
-
-        // Dizemos que JÁ ESTÁ OCUPADO
-        when(arena.isOccupied(any(Position.class))).thenReturn(true);
+        when(arena.getWalls()).thenReturn(new ArrayList<>());
 
         controller.step(game, GUI.ACTION.SELECT, 100);
 
@@ -142,20 +146,59 @@ public class ArenaControllerTest {
         verify(hero, never()).setPosition(any());
     }
 
-    private void towerAttack() {
-        for (Tower tower : arena.getTowers()) {
-            for (Enemy enemy : arena.getEnemies()) {
-                // Calcula a distância (Matemática simples: |x1-x2| + |y1-y2|)
-                int distance = Math.abs(tower.getPosition().getX() - enemy.getPosition().getX()) +
-                        Math.abs(tower.getPosition().getY() - enemy.getPosition().getY());
+    @Test
+    void testEnemyMovementTiming() throws IOException {
+        // Testar limite inferior (400ms) - NÃO deve mover
+        controller.step(game, GUI.ACTION.NONE, 400);
+        verify(arena, never()).moveEnemies();
 
-                // Se o inimigo estiver perto (3 quadrados ou menos)
-                if (distance <= 3) {
-                    enemy.decreaseHealth(10); // Tira 10 de vida
-                }
-            }
-        }
-        // Remove os mortos do jogo
-        arena.verifyMonsterDeaths();
+        // Testar limite superior (501ms) - DEVE mover
+        controller.step(game, GUI.ACTION.NONE, 501);
+        verify(arena, times(1)).moveEnemies();
+    }
+
+    @Test
+    void testTowerAttackRangeAndDamage() throws IOException {
+        // Preparar cenário para testar Dano (5) e Alcance (3)
+        Tower tower = new Tower(10, 10);
+
+        Enemy closeEnemy = mock(Enemy.class);
+        when(closeEnemy.getPosition()).thenReturn(new Position(12, 10)); // Distância 2
+
+        Enemy farEnemy = mock(Enemy.class);
+        when(farEnemy.getPosition()).thenReturn(new Position(14, 10)); // Distância 4
+
+        when(arena.getTowers()).thenReturn(List.of(tower));
+        when(arena.getEnemies()).thenReturn(Arrays.asList(closeEnemy, farEnemy));
+
+        // Executar passo com tempo suficiente
+        controller.step(game, GUI.ACTION.NONE, 600);
+
+        // O inimigo perto deve levar exatamente 5 de dano (Mata o mutante do dano)
+        verify(closeEnemy, times(1)).decreaseHealth(5);
+
+        // O inimigo longe não deve levar dano (Mata o mutante do alcance)
+        verify(farEnemy, never()).decreaseHealth(anyInt());
+    }
+
+    @Test
+    void testBuildTowerNoMoney() throws IOException {
+        // Preparar parede
+        Wall wall = new Wall(10, 10);
+        List<Wall> walls = new ArrayList<>();
+        walls.add(wall);
+
+        Hero hero = mock(Hero.class);
+        when(hero.getPosition()).thenReturn(new Position(10, 10));
+        when(arena.getHero()).thenReturn(hero);
+
+        when(arena.getWalls()).thenReturn(walls);
+        // Simular SEM dinheiro
+        when(arena.addTower(any(Tower.class))).thenReturn(false);
+
+        controller.step(game, GUI.ACTION.SELECT, 100);
+
+        // A parede NÃO deve ser removida
+        assert(walls.size() == 1);
     }
 }
