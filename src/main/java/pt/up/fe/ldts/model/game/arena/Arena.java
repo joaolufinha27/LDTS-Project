@@ -24,7 +24,7 @@ public class Arena {
     public Arena(int width, int height) {
         this.width = width;
         this.height = height;
-        this.money = 100; //vamos começar o nosso jogo com 100 moedas
+        this.money = 200; //vamos começar o nosso jogo com 100 moedas
 
         //criar o Herói no centro
         this.hero = new Hero(10, 10);
