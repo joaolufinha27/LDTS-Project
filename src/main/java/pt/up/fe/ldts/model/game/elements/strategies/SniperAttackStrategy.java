@@ -16,9 +16,9 @@ public class SniperAttackStrategy implements AttackStrategy {
             if (distance <= 5) {
                 enemy.decreaseHealth(35); // One Shot Kill (quase)
                 if (enemy.getHp() <= 0) {
-                    System.out.println("[SNIPER] derrotou inimigo");
+                    System.out.println("SNIPER derrotou inimigo");
                 } else {
-                    System.out.println("[SNIPER] atingiu inimigo! HP restante: " + enemy.getHp());
+                    System.out.println("SNIPER atingiu inimigo! HP restante: " + enemy.getHp());
                 };
                 return;
             }
