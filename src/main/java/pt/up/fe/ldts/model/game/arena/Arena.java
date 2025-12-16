@@ -243,7 +243,7 @@ public class Arena {
                 deadEnemies.add(enemy);
             }
         }
-        // 2. Processar o dinheiro e remover da lista principal
+        //processar o dinheiro e remover da lista principal
         for (Enemy enemy : deadEnemies) {
             enemies.remove(enemy);
             processEnemyKill(enemy);
@@ -251,14 +251,12 @@ public class Arena {
     }
 
     //méthods adicionados para o bom funcionamento do sistema de economia
-    //---------------------------------------------------------------------//
     public int getMoney() { return money; }
     public void setMoney(int money) { this.money = money; }
     //este method é chamado quando um inimigo morre
     public void processEnemyKill(Enemy enemy) {
         this.money += enemy.getReward();
     }
-    //----------------------------------------------------------------------//
 
     //para comandar o movimento dos inimifos
     //utilizado para a feature do movimento dos inimigos
@@ -280,10 +278,9 @@ public class Arena {
         enemies.removeAll(enemiesReachedBase);
     }
 
-    // --- Getters e Setters para Spawn/Base (Adicionados) ---
+    //getters e Setters para Spawn/Base
     public Position getSpawnPosition() { return spawnPosition; }
     public void setSpawnPosition(Position p) { this.spawnPosition = p; }
     public Position getBasePosition() { return basePosition; }
     public void setBasePosition(Position p) { this.basePosition = p; }
-    // ----------------------------------------------------
 }

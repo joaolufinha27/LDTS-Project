@@ -20,7 +20,7 @@ public class Game {
         this.gui = new LanternaGUI(20, 20);
 
         //Cria o Estado Inicial (O Jogo com uma Arena de 20x20)
-        Arena arena = new ArenaLoader().createArenaFromFile("Easy.txt");
+        Arengita arena = new ArenaLoader().createArenaFromFile("Easy.txt");
         this.state = new MenuState(new Menu());
     }
 
@@ -34,7 +34,6 @@ public class Game {
 
         while (this.state != null) {
             long startTime = System.currentTimeMillis();
-
 
             // O Game manda o Estado avançar.
 
