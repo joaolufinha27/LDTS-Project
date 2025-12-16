@@ -7,7 +7,10 @@ import pt.up.fe.ldts.model.game.arena.Arena;
 import pt.up.fe.ldts.model.Position;
 import pt.up.fe.ldts.model.game.elements.Tower;
 import pt.up.fe.ldts.model.game.elements.Wall;
+import pt.up.fe.ldts.model.game.elements.strategies.AttackStrategy;
+import pt.up.fe.ldts.model.game.elements.strategies.RapidFireStrategy;
 import pt.up.fe.ldts.model.game.elements.strategies.SimpleAttackStrategy;
+import pt.up.fe.ldts.model.game.elements.strategies.SniperAttackStrategy;
 
 import java.io.IOException;
 
@@ -22,7 +25,6 @@ public class ArenaController extends Controller<Arena> {
     public ArenaController(Arena arena) {
         super(arena);
         this.lastMovement = 0;
-        this.lastSpawnTime = 0;
     }
 
     @Override
@@ -35,8 +37,19 @@ public class ArenaController extends Controller<Arena> {
 
         //Construção
         if (action == GUI.ACTION.SELECT) {
-            tryToBuildTower();
+            tryToBuildTower(new SimpleAttackStrategy(), 50 ,'T');
         }
+
+        // Tecla 2: Rapid Fire ($100)
+        if (action == GUI.ACTION.BUILD_1) {
+            tryToBuildTower(new RapidFireStrategy(), 100 , 'S');
+        }
+
+        // Tecla 3: Sniper ($150)
+        if (action == GUI.ACTION.BUILD_2) {
+            tryToBuildTower(new SniperAttackStrategy(), 150 , 'R');}
+
+
 
         //Sair do Jogo
         if (action == GUI.ACTION.QUIT) {
@@ -58,7 +71,6 @@ public class ArenaController extends Controller<Arena> {
             }
             lastMovement = time;
         }
-
         if (time - lastSpawnTime > TIME_BETWEEN_SPAWNS) {
             getModel().spawnNextEnemy(); //chama o metodo da Arena
             lastSpawnTime = time;
@@ -66,7 +78,7 @@ public class ArenaController extends Controller<Arena> {
     }
 
 
-        private void tryToBuildTower() {
+    private void tryToBuildTower(AttackStrategy strategy,int cost,char symbol) {
             Position target = getModel().getHero().getPosition();
             Wall wallToDestroy = null;
 
@@ -80,12 +92,14 @@ public class ArenaController extends Controller<Arena> {
 
             if (wallToDestroy != null) {
                 Tower newTower = new Tower(target.getX(), target.getY());
-                newTower.setStrategy((new SimpleAttackStrategy()));
+                newTower.setStrategy(strategy);
+                newTower.setCost(cost);
+                newTower.setSymbol(symbol);
 
                 // Tenta adicionar a torre (verifica se tem dinheiro)
                 if (getModel().addTower(newTower)) {
                     getModel().getWalls().remove(wallToDestroy);
-                    System.out.println("Parede transformada em Torre!");
+                    System.out.println("Torre criada! Custo: " + cost);
                 } else {
                     System.out.println("Não tens dinheiro suficiente!");
                 }
@@ -95,7 +109,6 @@ public class ArenaController extends Controller<Arena> {
         }
 
     private void moveHero(Position position) {
-
         if (getModel().isInBounds(position)) {
             getModel().getHero().setPosition(position);
         }

@@ -10,6 +10,8 @@ public class Tower extends Element {
     // "cérebro" de ataque
     private AttackStrategy strategy;
 
+    private char symbol = 'T';
+
     public Tower(int x, int y) {
         super(x, y);
         // Por defeito, a torre nasce com a estratégia "Simples" (Tiro Normal)
@@ -21,12 +23,23 @@ public class Tower extends Element {
         this.strategy = strategy;
     }
 
-    // A Torre já não ataca sozinha. Ela pede à estratégia para atacar.
+    public void setCost(int cost){
+        this.cost = cost;
+    }
+
+    // A Torre pede à estratégia para atacar.
     public void executeStrategy(Arena arena) {
         this.strategy.execute(this, arena);
     }
 
+    public void setSymbol(char symbol){
+        this.symbol = symbol;
+    }
+
     public int getCost() {
         return cost;
+    }
+    public char getSymbol(){
+        return symbol;
     }
 }
