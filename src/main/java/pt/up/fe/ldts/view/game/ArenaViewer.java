@@ -25,7 +25,20 @@ public class ArenaViewer extends Viewer<Arena> {
 
         //desenhar Herói
         new HeroViewer().draw(arena.getHero(), gui);
-        gui.drawText(new Position(0, 19), "Money: " + arena.getMoney(), "#FFD700");
+
+        if (arena.getSpawnPosition() != null) {
+            // Desenha um 'S' em Cinzento Claro ou Branco
+            gui.drawCharacter(arena.getSpawnPosition().getX(), arena.getSpawnPosition().getY(), 'S', "#CCCCCC");
+        }
+
+        // Desenhar a Base (V) - Onde tens de proteger
+        if (arena.getBasePosition() != null) {
+            // Desenha um 'V' em Verde Brilhante
+            gui.drawCharacter(arena.getBasePosition().getX(), arena.getBasePosition().getY(), 'V', "#00FF00");
+        }
+
+        gui.drawText(new Position(0, 19), "Money: " + arena.getMoney(), "#FFD700");//Amarelo
+        gui.drawText(new Position(12, 19), "HP: " + getModel().getBaseHealth(), "#FF0000"); // Vermelho
     }
 
     private <T extends Element> void drawElements(GUI gui, List<T> elements, ElementViewer<T> viewer) {

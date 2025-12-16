@@ -2,7 +2,6 @@ package pt.up.fe.ldts;
 
 import pt.up.fe.ldts.gui.LanternaGUI;
 import pt.up.fe.ldts.model.game.arena.Arena;
-import pt.up.fe.ldts.states.GameState;
 import pt.up.fe.ldts.states.MenuState;
 import pt.up.fe.ldts.states.State;
 import pt.up.fe.ldts.model.game.arena.ArenaLoader;
@@ -21,7 +20,7 @@ public class Game {
         this.gui = new LanternaGUI(20, 20);
 
         //Cria o Estado Inicial (O Jogo com uma Arena de 20x20)
-        Arena arena = new ArenaLoader().createArenaFromFile("level1.txt");
+        Arena arena = new ArenaLoader().createArenaFromFile("Easy.txt");
         this.state = new MenuState(new Menu());
     }
 
@@ -38,6 +37,7 @@ public class Game {
 
 
             // O Game manda o Estado avançar.
+
             // O Estado manda o Controller ler teclas e o Viewer desenhar.
             state.step(this, gui, startTime);
 

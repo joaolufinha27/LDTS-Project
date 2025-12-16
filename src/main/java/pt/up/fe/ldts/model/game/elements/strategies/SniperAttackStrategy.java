@@ -12,8 +12,8 @@ public class SniperAttackStrategy implements AttackStrategy {
             int distance = Math.abs(tower.getPosition().getX() - enemy.getPosition().getX()) +
                     Math.abs(tower.getPosition().getY() - enemy.getPosition().getY());
 
-            if (distance <= 8) {
-                enemy.decreaseHealth(100); // One Shot Kill (quase)
+            if (distance <= 5) {
+                enemy.decreaseHealth(35); // One Shot Kill (quase)
                 System.out.println("SNIPER SHOT! Inimigo sofreu 100 dano.");
                 return;
             }

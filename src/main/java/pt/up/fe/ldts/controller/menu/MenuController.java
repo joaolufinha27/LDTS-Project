@@ -25,7 +25,7 @@ public class MenuController extends Controller<Menu> {
                 break;
             case SELECT:
                 if (getModel().isSelected(0)) { // Start
-                    game.setState(new GameState(new ArenaLoader().createArenaFromFile("level1.txt")));
+                    game.setState(new GameState(new ArenaLoader().createArenaFromFile("Easy.txt")));
                 }
                 if (getModel().isSelected(1)) { // Exit
                     game.setState(null);

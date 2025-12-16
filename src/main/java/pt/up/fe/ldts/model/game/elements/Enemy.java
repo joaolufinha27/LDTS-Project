@@ -10,13 +10,17 @@ import java.util.Random;
 public class Enemy extends Element{
     private int hp;
     //valor base : cada inimigo dá 40 moedas
-    private int reward = 40;
-    private int damageToBase = 10;
+    private int reward;
+    private int damageToBase;
     private Position lastPosition;
+    private char symbol; // A, B, C
 
-    public Enemy(int x,int y){
+    public Enemy(int x,int y,int hp,int reward,int damageToBase,char symbol){
         super(x,y);
-        this.hp = 100;
+        this.hp = hp;
+        this.reward = reward;
+        this.damageToBase = damageToBase;
+        this.symbol = symbol;
         this.lastPosition = null;
     }
 
@@ -37,26 +41,17 @@ public class Enemy extends Element{
 
     public int getDamageToBase(){return damageToBase;}
 
+    public char getSymbol() { return symbol; }
+
     //lógica simples: andar para a esquerda
     //mais tarde, podemos mudar isto para seguir um caminho complexo
     public void move(Arena arena) {
-        Position current = getPosition();
-        List<Position> possibleMoves = new ArrayList<>();
+        Position target = arena.getBasePosition();
 
-        // Tenta ver as 4 direções possíveis
-        checkMove(current.getUp(), arena, possibleMoves);
-        checkMove(current.getDown(), arena, possibleMoves);
-        checkMove(current.getLeft(), arena, possibleMoves);
-        checkMove(current.getRight(), arena, possibleMoves);
-
-        // Se houver caminhos válidos, escolhe um
-        if (!possibleMoves.isEmpty()) {
-            Random random = new Random();
-            // Escolhe aleatoriamente (útil se houver bifurcações)
-            Position next = possibleMoves.get(random.nextInt(possibleMoves.size()));
-
-            this.lastPosition = current; // Atualiza o histórico
-            this.setPosition(next);      // Move-se
+        if (target != null) {
+            // Usa o novo GPS da Arena
+            Position nextStep = arena.getNextStep(getPosition(), target);
+            setPosition(nextStep);
         }
     }
     private void checkMove(Position pos, Arena arena, List<Position> possibleMoves) {

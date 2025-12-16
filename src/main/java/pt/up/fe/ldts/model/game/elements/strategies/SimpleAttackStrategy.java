@@ -13,7 +13,7 @@ public class SimpleAttackStrategy implements AttackStrategy{
                     Math.abs(tower.getPosition().getY() - enemy.getPosition().getY());
 
             if (distance <= 3) { // Range 3
-                enemy.decreaseHealth(34); // Dano normal
+                enemy.decreaseHealth(10); // Dano normal
                 System.out.println("Torre atacou inimigo! HP restante: " + enemy.getHp());
                 return; // Ataca apenas 1 por turno
             }
