@@ -36,18 +36,18 @@ public class ArenaController extends Controller<Arena> {
         if (action == GUI.ACTION.LEFT) moveHero(getModel().getHero().getPosition().getLeft());
 
         //Construção
-        if (action == GUI.ACTION.SELECT) {
+        if (action == GUI.ACTION.BUILD_1) {
             tryToBuildTower(new SimpleAttackStrategy(), 50 ,'T');
         }
 
         // Tecla 2: Rapid Fire ($100)
-        if (action == GUI.ACTION.BUILD_1) {
-            tryToBuildTower(new RapidFireStrategy(), 100 , 'S');
+        if (action == GUI.ACTION.BUILD_2) {
+            tryToBuildTower(new RapidFireStrategy(), 100 , 'R');
         }
 
         // Tecla 3: Sniper ($150)
-        if (action == GUI.ACTION.BUILD_2) {
-            tryToBuildTower(new SniperAttackStrategy(), 150 , 'R');}
+        if (action == GUI.ACTION.BUILD_3) {
+            tryToBuildTower(new SniperAttackStrategy(), 150 , 'S');}
 
 
 
@@ -99,9 +99,14 @@ public class ArenaController extends Controller<Arena> {
                 // Tenta adicionar a torre (verifica se tem dinheiro)
                 if (getModel().addTower(newTower)) {
                     getModel().getWalls().remove(wallToDestroy);
-                    System.out.println("Torre criada! Custo: " + cost);
+                    String nomeTorre = switch (symbol){
+                        case 'S' -> "SNIPER";
+                        case 'R' -> "RAPID_FIRE";
+                        default -> "SIMPLE"; //'T'
+                    };
+                    System.out.println("CONSTRUCAO: Torre " + nomeTorre + " criada! (Custo: " + cost + ")");
                 } else {
-                    System.out.println("Não tens dinheiro suficiente!");
+                    System.out.println("Não tens dinheiro suficiente! Custa: " + cost);
                 }
             } else {
                 System.out.println("Só podes construir em cima de terreno (#)!");

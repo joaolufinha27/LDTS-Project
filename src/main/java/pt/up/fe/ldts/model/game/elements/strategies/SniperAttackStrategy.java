@@ -9,12 +9,17 @@ public class SniperAttackStrategy implements AttackStrategy {
     public void execute(Tower tower, Arena arena) {
         // Range 8 (Sniper vê longe)
         for (Enemy enemy : arena.getEnemies()) {
+            if (enemy.getHp() <= 0) continue;
             int distance = Math.abs(tower.getPosition().getX() - enemy.getPosition().getX()) +
                     Math.abs(tower.getPosition().getY() - enemy.getPosition().getY());
 
             if (distance <= 5) {
                 enemy.decreaseHealth(35); // One Shot Kill (quase)
-                System.out.println("SNIPER SHOT! Inimigo sofreu 100 dano.");
+                if (enemy.getHp() <= 0) {
+                    System.out.println("[SNIPER] derrotou inimigo");
+                } else {
+                    System.out.println("[SNIPER] atingiu inimigo! HP restante: " + enemy.getHp());
+                };
                 return;
             }
         }

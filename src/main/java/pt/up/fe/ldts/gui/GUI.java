@@ -5,7 +5,7 @@ import java.io.IOException;
 
 public interface GUI {
     // 1. Definição das ações possíveis (O QUE FALTAVA)
-    enum ACTION {UP, RIGHT, DOWN, LEFT, NONE, QUIT, SELECT,BUILD_1,BUILD_2}
+    enum ACTION {UP, RIGHT, DOWN, LEFT, NONE, QUIT, SELECT,BUILD_1,BUILD_2,BUILD_3}
 
     // 2. Método para ler o teclado
     ACTION getNextAction() throws IOException;
