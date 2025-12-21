@@ -19,7 +19,7 @@ public class ArenaController extends Controller<Arena> {
     private static final long TIME_BETWEEN_MOVES = 500;
     private static final long TIME_BETWEEN_SPAWNS = 2000;
 
-    private long lastMovement;//variável para controlar o tempo dos inimigos
+    private long lastMovement;
     private long lastSpawnTime;
 
     public ArenaController(Arena arena) {
@@ -35,83 +35,85 @@ public class ArenaController extends Controller<Arena> {
         if (action == GUI.ACTION.RIGHT) moveHero(getModel().getHero().getPosition().getRight());
         if (action == GUI.ACTION.LEFT) moveHero(getModel().getHero().getPosition().getLeft());
 
-        //Construção
+        // construcao
         if (action == GUI.ACTION.BUILD_1) {
             tryToBuildTower(new SimpleAttackStrategy(), 50 ,'T');
         }
 
-        // Tecla 2: Rapid Fire ($100)
+        // tecla 2: rapid fire ($100)
         if (action == GUI.ACTION.BUILD_2) {
             tryToBuildTower(new RapidFireStrategy(), 100 , 'R');
         }
 
-        // Tecla 3: Sniper ($150)
+        // tecla 3: sniper ($150)
         if (action == GUI.ACTION.BUILD_3) {
-            tryToBuildTower(new SniperAttackStrategy(), 150 , 'S');}
+            tryToBuildTower(new SniperAttackStrategy(), 150 , 'S');
+        }
 
-
-
-        //Sair do Jogo
+        // sair do jogo
         if (action == GUI.ACTION.QUIT) {
             game.setState(null);
         }
 
-        //Lógica temporal
+        // logica temporal (movimento dos inimigos)
         if (time - lastMovement > TIME_BETWEEN_MOVES) {
             getModel().moveEnemies();
             towerAttack();
 
             if (getModel().isWaveOver()) {
-                getModel().startNextWave(); // Carrega a próxima lista de monstros
-            }
-
-            if (getModel().getBaseHealth() <= 0) {
-                System.out.println("GAME OVER! A Base foi destruída.");
-                game.setState(null);
+                getModel().startNextWave();
             }
             lastMovement = time;
         }
+
+        // logica temporal (spawn)
         if (time - lastSpawnTime > TIME_BETWEEN_SPAWNS) {
-            getModel().spawnNextEnemy(); //chama o metodo da Arena
+            getModel().spawnNextEnemy();
             lastSpawnTime = time;
+        }
+
+        // verificação de game over (fora do tempo para ser verificado sempre)
+        if (getModel().getBaseHealth() <= 0) {
+            System.out.println("GAME OVER! A Base foi destruída.");
+            game.setState(null); // ou mudar para new GameOverState(model)
         }
     }
 
 
-    private void tryToBuildTower(AttackStrategy strategy,int cost,char symbol) {
-            Position target = getModel().getHero().getPosition();
-            Wall wallToDestroy = null;
+    private void tryToBuildTower(AttackStrategy strategy, int cost, char symbol) {
+        Position target = getModel().getHero().getPosition();
+        Wall wallToDestroy = null;
 
-            // Verifica se estamos em cima de uma parede
-            for (Wall wall : getModel().getWalls()) {
-                if (wall.getPosition().equals(target)) {
-                    wallToDestroy = wall;
-                    break;
-                }
-            }
-
-            if (wallToDestroy != null) {
-                Tower newTower = new Tower(target.getX(), target.getY());
-                newTower.setStrategy(strategy);
-                newTower.setCost(cost);
-                newTower.setSymbol(symbol);
-
-                // Tenta adicionar a torre (verifica se tem dinheiro)
-                if (getModel().addTower(newTower)) {
-                    getModel().getWalls().remove(wallToDestroy);
-                    String nomeTorre = switch (symbol){
-                        case 'S' -> "SNIPER";
-                        case 'R' -> "RAPID_FIRE";
-                        default -> "SIMPLE"; //'T'
-                    };
-                    System.out.println("CONSTRUCAO: Torre " + nomeTorre + " criada! (Custo: " + cost + ")");
-                } else {
-                    System.out.println("Não tens dinheiro suficiente! Custa: " + cost);
-                }
-            } else {
-                System.out.println("Só podes construir em cima de terreno (#)!");
+        // verifica se estamos em cima de uma parede
+        for (Wall wall : getModel().getWalls()) {
+            if (wall.getPosition().equals(target)) {
+                wallToDestroy = wall;
+                break;
             }
         }
+
+        if (wallToDestroy != null) {
+            Tower newTower = new Tower(target.getX(), target.getY());
+            newTower.setStrategy(strategy);
+            newTower.setCost(cost);
+            newTower.setSymbol(symbol);
+
+            // tenta adicionar a torre (verifica se tem dinheiro)
+            if (getModel().addTower(newTower)) {
+                getModel().getWalls().remove(wallToDestroy);
+                String nomeTorre = switch (symbol){
+                    case 'S' -> "SNIPER";
+                    case 'R' -> "RAPID_FIRE";
+                    default -> "SIMPLE"; //'T'
+                };
+                System.out.println("CONSTRUCAO: Torre " + nomeTorre + " criada! (Custo: " + cost + ")");
+            } else {
+                System.out.println("Não tens dinheiro suficiente! Custa: " + cost);
+            }
+        } else {
+            System.out.println("Só podes construir em cima de terreno (#)!");
+        }
+    }
 
     private void moveHero(Position position) {
         if (getModel().isInBounds(position)) {
@@ -123,8 +125,7 @@ public class ArenaController extends Controller<Arena> {
         for (Tower tower : getModel().getTowers()) {
             tower.executeStrategy(getModel());
         }
-        // Remove os mortos e dá dinheiro
+        // remove os mortos e da dinheiro
         getModel().verifyMonsterDeaths();
     }
-
 }

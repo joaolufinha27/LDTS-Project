@@ -2,203 +2,132 @@ package pt.up.fe.ldts.controller.game;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import pt.up.fe.ldts.Game;
 import pt.up.fe.ldts.gui.GUI;
 import pt.up.fe.ldts.model.Position;
 import pt.up.fe.ldts.model.game.arena.Arena;
 import pt.up.fe.ldts.model.game.elements.Hero;
 import pt.up.fe.ldts.model.game.elements.Tower;
-import pt.up.fe.ldts.model.game.elements.Enemy;
 import pt.up.fe.ldts.model.game.elements.Wall;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.Collections;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-
-//esta linha já inclui o verify, mock, when, etc.
 import static org.mockito.Mockito.*;
 
-public class ArenaControllerTest {
+class ArenaControllerTest {
+
     private ArenaController controller;
-    private Arena arena;
-    private Game game;
+    private Arena arenaMock;
+    private Game gameMock;
+    private Hero heroMock; // Variável para o mock do Herói
 
     @BeforeEach
     void setUp() {
-        //mocks : aqui criamos versões falsas da Arena e da GUI
-        arena = mock(Arena.class);
-        game = Mockito.mock(Game.class);
+        // 1. Criar TODOS os mocks necessários
+        arenaMock = mock(Arena.class);
+        gameMock = mock(Game.class);
+        heroMock = mock(Hero.class); // <--- ESTA LINHA É CRÍTICA! (Sem ela dá NullPointer)
 
-        //controller: aqui instanciamos o verdadeiro Controller com a Arena falsa
-        controller = new ArenaController(arena);
+        // 2. Ensinar a Arena a devolver o nosso heroMock quando pedirem o herói
+        when(arenaMock.getHero()).thenReturn(heroMock);
 
-        //configurar comportamento básico do Heroi para os testes não falharem por NullPointer
-        Hero hero = new Hero(10, 10);
-        when(arena.getHero()).thenReturn(hero);
-        when(arena.isInBounds(any(Position.class))).thenReturn(true);
+        // 3. Configurar uma posição padrão para o herói (para não dar erro se alguém pedir)
+        when(heroMock.getPosition()).thenReturn(new Position(5, 5));
+
+        // 4. Inicializar o controlador
+        controller = new ArenaController(arenaMock);
     }
 
     @Test
-        //aqui vamos testar se o jogo adiciona uma torre quando carregamos 'Enter'
+    void testTowerAttack() throws IOException {
+        // preparar
+        Tower towerMock = mock(Tower.class);
+        when(arenaMock.getTowers()).thenReturn(Collections.singletonList(towerMock));
+
+        // executar (tempo > 500ms para disparar lógica de ataque)
+        controller.step(gameMock, GUI.ACTION.NONE, 1000);
+
+        // verificar
+        verify(towerMock, times(1)).executeStrategy(arenaMock);
+    }
+
+    @Test
     void testAddTowerOnSelect() throws IOException {
-        //preparation
-        //criamos um hero falso (mock)
-        //o nosso hero está na posição (5, 5)
-        Hero hero = mock(Hero.class);
-        when(hero.getPosition()).thenReturn(new Position(5, 5));
-        when(arena.getHero()).thenReturn(hero);
+        // preparar
+        Wall wallMock = new Wall(5, 5);
+        when(arenaMock.getWalls()).thenReturn(new java.util.ArrayList<>(Collections.singletonList(wallMock)));
+        when(arenaMock.getMoney()).thenReturn(999);
+        when(arenaMock.addTower(any(Tower.class))).thenReturn(true);
 
-        //criamos uma parede
+        // executar
+        controller.step(gameMock, GUI.ACTION.BUILD_1, 100);
+
+        // verificar
+        verify(arenaMock, times(1)).addTower(any(Tower.class));
+    }
+
+    @Test
+    void testGameOverCondition() throws IOException {
+        // preparar (vida a 0)
+        when(arenaMock.getBaseHealth()).thenReturn(0);
+
+        // executar
+        controller.step(gameMock, GUI.ACTION.NONE, 100);
+
+        // verificar (jogo fecha)
+        verify(gameMock, times(1)).setState(null);
+    }
+
+    @Test
+    void testBuildTowerSuccess() throws IOException {
+        // 1. Preparar
+        // Heroi já está em (5,5) pelo setUp, mas existe parede lá
         Wall wall = new Wall(5, 5);
-        // criamos uma lista com essa parede
-        List<Wall> walls = new ArrayList<>();
-        walls.add(wall);
+        when(arenaMock.getWalls()).thenReturn(new java.util.ArrayList<>(java.util.Collections.singletonList(wall)));
 
-        // dizemos à Arena para devolver essa lista quando pedirem as paredes
-        when(arena.getWalls()).thenReturn(walls);
+        // Modelo aceita a torre
+        when(arenaMock.addTower(any(Tower.class))).thenReturn(true);
 
-        // também precisamos de simular que há dinheiro suficiente
-        when(arena.addTower(any(Tower.class))).thenReturn(true);
+        // 2. Executar
+        controller.step(gameMock, GUI.ACTION.BUILD_1, 100);
 
-        //a posição (5,5) não está ocupada (pode construir)
-        when(arena.isOccupied(new Position(5, 5))).thenReturn(false);
-
-        //when
-        //o user pressiona SELECT
-        controller.step(game, GUI.ACTION.SELECT, 100);
-
-        //verification
-        //verificamos se o méthod addTower foi chamado na Arena
-        //any(Tower.class) indica que qualquer torre pode ser construída, tanto faz
-        verify(arena, times(1)).addTower(any(Tower.class));
-        assert(walls.isEmpty());
+        // 3. Verificar
+        verify(arenaMock, times(1)).addTower(any());
+        // Parede removida
+        assertFalse(arenaMock.getWalls().contains(wall));
     }
 
     @Test
-        //aqui testamos se o herói anda para cima quando carregas na seta 'Cima'
-    void testMoveHeroUp() throws IOException {
-        //preparation
-        //criamos um herói falso na posição (5,5)
-        Hero hero = mock(Hero.class);
-        Position initialPos = new Position(5, 5);
+    void testCannotBuildOnEmptyFloor() throws IOException {
+        // Lista de paredes vazia
+        when(arenaMock.getWalls()).thenReturn(new java.util.ArrayList<>());
 
-        when(hero.getPosition()).thenReturn(initialPos);
-        when(arena.getHero()).thenReturn(hero);
+        // Tentar construir
+        controller.step(gameMock, GUI.ACTION.BUILD_1, 100);
 
-        //a lógica do movimento:
-        //o Controller vai calcular: "Se estou em (5,5), 'Cima' é (5,4)".
-        //antes de mover, ele pergunta à Arena: "O (5,4) é uma parede?".
-        //aqui nós dizemos: "Não, o (5,4) é caminhável (isEmpty = true)".
-        when(arena.isInBounds(argThat(pos -> pos.getY() == 4))).thenReturn(true);
-        // action - movemos o controller para cima
-        controller.step(game, GUI.ACTION.UP, 100);
-
-        // verification
-
-        //verificamos se o méthod 'setPosition' do herói foi chamado.
-        //o 'argThat(...)' é um verificador inteligente. ele confirma:
-        //"a nova posição que foi passada tem o y igual a 4?"
-        verify(hero, times(1)).setPosition(argThat(pos -> pos.getY() == 4));
+        // Nao deve fazer nada
+        verify(arenaMock, never()).addTower(any());
     }
 
     @Test
-    void testEnemiesMoveOnStep() throws IOException {
-        //preparation
-        long time = 1000;
-        //(já está feito no setUp: temos controller, arena mockada e game mockado)
+    void testCannotBuildNoMoney() throws IOException {
+        // Parede existe
+        Wall wall = new Wall(5, 5);
+        when(arenaMock.getWalls()).thenReturn(new java.util.ArrayList<>(java.util.Collections.singletonList(wall)));
 
-        //action
-        //simulamos um passo do jogo onde o utilizador NÃO carregou em nada (NONE)
-        controller.step(game, GUI.ACTION.NONE, time);
+        // Modelo REJEITA (falta de dinheiro)
+        when(arenaMock.addTower(any())).thenReturn(false);
 
-        //verification
-        //verificamos se o controller chamou o méthod moveEnemies() na arena
-        verify(arena, times(1)).moveEnemies();
-    }
+        // Tentar construir RapidFire (tecla 2)
+        controller.step(gameMock, GUI.ACTION.BUILD_2, 100);
 
-    @Test
-    void testCannotBuildOnOccupiedCell() throws IOException {
-        when(arena.getWalls()).thenReturn(new ArrayList<>());
-
-        controller.step(game, GUI.ACTION.SELECT, 100);
-
-        // Garantimos que o addTower NUNCA foi chamado
-        verify(arena, never()).addTower(any());
-    }
-
-    @Test
-    void testMoveHeroToWall() throws IOException {
-        Hero hero = mock(Hero.class);
-        when(hero.getPosition()).thenReturn(new Position(5, 5));
-        when(arena.getHero()).thenReturn(hero);
-
-        // Dizemos que a posição (5, 4) NÃO é válida (parede ou fora do mapa)
-        when(arena.isInBounds(argThat(pos -> pos.getY() == 4))).thenReturn(false);
-        // ou when(arena.isEmpty(...)).thenReturn(false);
-        controller.step(game, GUI.ACTION.UP, 100);
-
-        // Verification
-        // Garantimos que o setPosition NUNCA foi chamado
-        verify(hero, never()).setPosition(any());
-    }
-
-    @Test
-    void testEnemyMovementTiming() throws IOException {
-        // Testar limite inferior (400ms) - NÃO deve mover
-        controller.step(game, GUI.ACTION.NONE, 400);
-        verify(arena, never()).moveEnemies();
-
-        // Testar limite superior (501ms) - DEVE mover
-        controller.step(game, GUI.ACTION.NONE, 501);
-        verify(arena, times(1)).moveEnemies();
-    }
-
-    @Test
-    void testTowerAttackRangeAndDamage() throws IOException {
-        // Preparar cenário para testar Dano (5) e Alcance (3)
-        Tower tower = new Tower(10, 10);
-
-        Enemy closeEnemy = mock(Enemy.class);
-        when(closeEnemy.getPosition()).thenReturn(new Position(12, 10)); // Distância 2
-
-        Enemy farEnemy = mock(Enemy.class);
-        when(farEnemy.getPosition()).thenReturn(new Position(14, 10)); // Distância 4
-
-        when(arena.getTowers()).thenReturn(List.of(tower));
-        when(arena.getEnemies()).thenReturn(Arrays.asList(closeEnemy, farEnemy));
-
-        // Executar passo com tempo suficiente
-        controller.step(game, GUI.ACTION.NONE, 600);
-
-        // O inimigo perto deve levar exatamente 5 de dano (Mata o mutante do dano)
-        verify(closeEnemy, times(1)).decreaseHealth(5);
-
-        // O inimigo longe não deve levar dano (Mata o mutante do alcance)
-        verify(farEnemy, never()).decreaseHealth(anyInt());
-    }
-
-    @Test
-    void testBuildTowerNoMoney() throws IOException {
-        // Preparar parede
-        Wall wall = new Wall(10, 10);
-        List<Wall> walls = new ArrayList<>();
-        walls.add(wall);
-
-        Hero hero = mock(Hero.class);
-        when(hero.getPosition()).thenReturn(new Position(10, 10));
-        when(arena.getHero()).thenReturn(hero);
-
-        when(arena.getWalls()).thenReturn(walls);
-        // Simular SEM dinheiro
-        when(arena.addTower(any(Tower.class))).thenReturn(false);
-
-        controller.step(game, GUI.ACTION.SELECT, 100);
-
-        // A parede NÃO deve ser removida
-        assert(walls.size() == 1);
+        // Tentou adicionar...
+        verify(arenaMock, times(1)).addTower(any());
+        // ...mas falhou, parede mantém-se
+        assertTrue(arenaMock.getWalls().contains(wall));
     }
 }

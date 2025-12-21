@@ -24,6 +24,11 @@ public class LanternaGUI implements GUI {
         this.screen.doResizeIfNecessary();   // Ajustar tamanho
     }
 
+    // construtor extra para testes (injecao de dependencia)
+    public LanternaGUI(Screen screen) {
+        this.screen = screen;
+    }
+
     @Override
     public void drawCharacter(int x, int y, char c, String color) {
         TextGraphics tg = screen.newTextGraphics();

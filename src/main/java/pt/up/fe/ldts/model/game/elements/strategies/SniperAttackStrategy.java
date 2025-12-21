@@ -7,7 +7,7 @@ import pt.up.fe.ldts.model.game.elements.Tower;
 public class SniperAttackStrategy implements AttackStrategy {
     @Override
     public void execute(Tower tower, Arena arena) {
-        // Range 8 (Sniper vê longe)
+        // Range 5 (Sniper vê longe)
         for (Enemy enemy : arena.getEnemies()) {
             if (enemy.getHp() <= 0) continue;
             int distance = Math.abs(tower.getPosition().getX() - enemy.getPosition().getX()) +
