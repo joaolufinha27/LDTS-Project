@@ -79,7 +79,7 @@ Criámos o `ArenaLoader`, que atua como uma fábrica. Ele lê um ficheiro de tex
 
 ## UML DIAGRAM
 
-[INSERE AQUI A IMAGEM DO TEU UML (uml.png)]
+![Diagrama UML](docs/img/uml.png)
 
 ---
 
@@ -94,26 +94,26 @@ Criámos o `ArenaLoader`, que atua como uma fábrica. Ele lê um ficheiro de tex
 
 ---
 
-## TESTING
-
-### Coverage Report
-[INSERE AQUI O SCREENSHOT DO COVERAGE (coverage.png)]
-
-### Mutation Testing (Pitest)
-[INSERE AQUI O SCREENSHOT OU RESULTADO DO PITEST]
-
 ---
 
-## 🛡️ Quality Assurance & Testing
+## 🛡️ QUALITY ASSURANCE & TESTING
 
 Para garantir a confiabilidade e robustez do jogo, implementámos uma estratégia de testes abrangente utilizando **JUnit 5**, **Mockito** e **Pitest** para testes de mutação.
 
-### Test Strategy
+### Estratégia de Testes
 * **Testes Unitários:** Focámo-nos em testar a lógica central do jogo, incluindo o `Model` (Arena, Elementos, Estratégias), `Controller` (Ciclo de Jogo, Processamento de Input) e `View` (LanternaGUI, Viewers).
 * **Mocking:** Utilizámos o `Mockito` para isolar dependências, permitindo-nos testar componentes como o `ArenaController` e a `LanternaGUI` sem depender do ecrã real ou de ficheiros externos.
 * **Testes de Mutação:** Usámos o `Pitest` para avaliar a qualidade dos nossos testes. Ao introduzir falhas (mutantes) no código, verificámos se os nossos testes eram capazes de detetar erros de lógica, garantindo que a nossa elevada cobertura era significativa e não apenas "execução de linhas".
 
-### 📊 Pitest Results: Before vs After
+### 📊 Resultados dos Testes
+
+#### Line Coverage (IntelliJ)
+![Line Coverage Report](docs/img/coverage.png)
+
+#### Mutation Coverage (Pitest)
+![Mutation Coverage Report](docs/img/pitest_final.png)
+
+### 📈 Evolução: Antes vs Depois
 
 Realizámos uma fase extensiva de refatorização e testes para melhorar a nossa Cobertura de Mutação. Aqui está a comparação que mostra o impacto do nosso trabalho:
 
@@ -123,19 +123,20 @@ Realizámos uma fase extensiva de refatorização e testes para melhorar a nossa
 | **Mutation Coverage** | 28% | **56%** | 🚀 +28% |
 | **Test Strength** | 65% | **77%** | 💪 +12% |
 
-### 🏆 Key Achievements
+### 🏆 Principais Conquistas
 * **Pacote View (100% Mutation Coverage):** Testámos totalmente a lógica de renderização usando mocks para simular o comportamento da GUI.
 * **Estratégias (RapidFire, Sniper, Simple):** Criámos testes dedicados para verificar o cálculo de dano, cooldowns e alcance, reduzindo significativamente os bugs no sistema de combate.
 * **Arena & Economia:** Validámos o sistema de ondas (waves), o pathfinding dos inimigos e a economia de construção de torres (validação de dinheiro).
 * **Lógica do Controlador:** Cobrimos casos extremos (edge cases), como tentar construir sem dinheiro ou fora das áreas permitidas.
 
-### Visual Report
+### Relatório Visual (Pitest)
 **Antes:**
 ![Initial Report](docs/img/pitest_initial.png)
 
 **Depois:**
 ![Final Report](docs/img/pitest_final.png)
 
+---
 
 ## SELF-EVALUATION
 

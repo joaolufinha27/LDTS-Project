@@ -17,6 +17,6 @@ Input/Output: Níveis carregados a partir de ficheiros de texto (.txt).
 ## Screenshots (Mockups)
 > *Nota: Capturas de ecrã do estado atual do jogo.*
 
-![Menu Principal](docs/Menu_Principal.png)
+![Menu Principal](docs/img/Menu_Principal.png)
 
-![Gameplay](docs/Jogo.png)
+![Gameplay](docs/img/Jogo.png)
