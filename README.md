@@ -4,6 +4,18 @@
 Um jogo de Tower Defense desenvolvido em Java usando a biblioteca Lanterna.
 O jogador controla um cursor para colocar torres estrategicamente e impedir os inimigos de chegar à base.
 
+## Comandos de Jogo:
+
+Setas do Teclado: Movimentar o Herói (X).
+
+Tecla 1: Construir Torre Simples (T) — $50
+
+Tecla 2: Construir Torre Rapid Fire (R) — $100
+
+Tecla 3: Construir Torre Sniper (S) — $150
+
+Tecla Q: Sair do jogo / Voltar ao Menu.
+
 ## Features Implementadas 
 Arquitetura: MVC e Padrão State./
 Navegação: Menu Principal com opções Start/Exit. /
