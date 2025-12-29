@@ -2,12 +2,12 @@ package pt.up.fe.ldts;
 
 import pt.up.fe.ldts.gui.LanternaGUI;
 import pt.up.fe.ldts.model.game.arena.Arena;
-import pt.up.fe.ldts.states.MenuState;
-import pt.up.fe.ldts.states.State;
 import pt.up.fe.ldts.model.game.arena.ArenaLoader;
 import pt.up.fe.ldts.model.menu.Menu;
+import pt.up.fe.ldts.states.MenuState;
+import pt.up.fe.ldts.states.State;
 
-import java.awt.FontFormatException;
+import java.awt.*;
 import java.io.IOException;
 import java.net.URISyntaxException;
 
