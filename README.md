@@ -1,4 +1,4 @@
-# Tower Defense - LDTS 2024
+q# Tower Defense - LDTS 2024
 
 ## Descrição do Jogo
 Um jogo de Tower Defense desenvolvido em Java usando a biblioteca Lanterna.
@@ -14,7 +14,7 @@ Tecla 2: Construir Torre Rapid Fire (R) — $100
 
 Tecla 3: Construir Torre Sniper (S) — $150
 
-Tecla Q: Sair do jogo / Voltar ao Menu.
+Tecla Q: Sair do jogo.
 
 ## Features Implementadas 
 Arquitetura: MVC e Padrão State./
